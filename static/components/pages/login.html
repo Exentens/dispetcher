@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Вход в систему</title>
+    <!-- Preconnect для внешних ресурсов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6.5.1 через быстрый CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #0a0e1a;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease;
+        }
+        /* Если фон задан через стиль, он перекроет стандартный */
+        body.bg-custom {
+            background-image: var(--login-bg, none);
+        }
+        .login-container {
+            background: rgba(20, 30, 50, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 40px 36px;
+            max-width: 420px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .login-logo .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 12px;
+        }
+        .login-logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #e8edf5;
+        }
+        .login-logo p {
+            font-size: 13px;
+            color: #7a8aa0;
+            margin-top: 4px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #a0b4d0;
+            margin-bottom: 5px;
+        }
+        .form-group .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .form-group .input-wrapper input {
+            width: 100%;
+            padding: 10px 14px;
+            padding-right: 44px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e8edf5;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+        .form-group .input-wrapper input:focus {
+            border-color: #4a8adf;
+            box-shadow: 0 0 0 3px rgba(74, 138, 223, 0.15);
+        }
+        .form-group .input-wrapper input::placeholder {
+            color: #4a5a70;
+        }
+        .form-group .input-wrapper .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #5a6a80;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.3s;
+        }
+        .form-group .input-wrapper .toggle-password:hover {
+            color: #a0b4d0;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(26, 74, 138, 0.4);
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .error-message {
+            color: #ff4757;
+            font-size: 13px;
+            margin-top: 12px;
+            text-align: center;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #4a5a70;
+        }
+        .login-footer a {
+            color: #4a8adf;
+            text-decoration: none;
+        }
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-logo">
+            <div class="logo-icon">🚨</div>
+            <h1>Диспетчерская</h1>
+            <p>Войдите в систему</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>👤 Логин</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" placeholder="Введите логин" required autofocus>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🔒 Пароль</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" placeholder="Введите пароль" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()">
+                        <i class="fas fa-eye" id="passwordIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn-login" id="loginBtn">Войти</button>
+            <div class="error-message" id="errorMessage"></div>
+        </form>
+
+        <div class="login-footer">
+        </div>
+    </div>
+
+    <script>
+        // Функция для загрузки фона из настроек
+        function loadLoginBackground() {
+            fetch('/api/settings/login_background')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data && data.value) {
+                        var bgUrl = data.value;
+                        document.body.style.backgroundImage = 'url(' + bgUrl + ')';
+                        document.body.style.backgroundSize = 'cover';
+                        document.body.style.backgroundPosition = 'center';
+                        document.body.style.backgroundRepeat = 'no-repeat';
+                        // Добавляем класс, чтобы не перекрыть стандартный фон
+                        document.body.classList.add('bg-custom');
+                    } else {
+                        document.body.style.backgroundImage = 'none';
+                        document.body.classList.remove('bg-custom');
+                    }
+                })
+                .catch(function() {
+                    // Если ошибка, оставляем стандартный фон
+                    console.warn('Не удалось загрузить фон авторизации');
+                });
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('passwordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorEl = document.getElementById('errorMessage');
+            const btn = document.getElementById('loginBtn');
+
+            if (!username || !password) {
+                errorEl.textContent = 'Введите логин и пароль';
+                errorEl.className = 'error-message show';
+                return;
+            }
+
+            errorEl.className = 'error-message';
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> Вход...';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    window.location.href = '/';
+                } else {
+                    errorEl.textContent = data.error || 'Ошибка входа';
+                    errorEl.className = 'error-message show';
+                    btn.disabled = false;
+                    btn.textContent = 'Войти';
+                }
+            } catch (err) {
+                errorEl.textContent = 'Ошибка соединения с сервером';
+                errorEl.className = 'error-message show';
+                btn.disabled = false;
+                btn.textContent = 'Войти';
+            }
+        }
+
+        // Загружаем фон при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLoginBackground();
+        });
+
+        // Вход по Enter
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

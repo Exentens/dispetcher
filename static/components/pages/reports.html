@@ -1,0 +1,433 @@
+<!--
+  Файл: static/components/pages/reports.html
+  Исправленная версия с блоком частых причин, убраны Email и Telegram
+-->
+<div class="reports-page">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-bar"></i> Отчёты и аналитика</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="refreshReportsBtn" onclick="refreshReports()">
+                <i class="fas fa-sync-alt"></i> Обновить
+            </button>
+            <button class="btn-primary" id="saveTemplateBtn" onclick="saveCurrentTemplate()" style="background:rgba(74,138,223,0.15) !important;color:#4a8adf !important;">
+                <i class="fas fa-save"></i> Сохранить шаблон
+            </button>
+            <button class="btn-primary" id="loadTemplateBtn" onclick="showTemplateModal()" style="background:rgba(74,138,223,0.15) !important;color:#4a8adf !important;">
+                <i class="fas fa-folder-open"></i> Загрузить шаблон
+            </button>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="reports-filters">
+        <div class="filter-group">
+            <label>Период:</label>
+            <input type="date" id="reportStartDate" class="filter-input">
+            <input type="date" id="reportEndDate" class="filter-input">
+            <select id="reportDateGroup" class="filter-select">
+                <option value="day">По дням</option>
+                <option value="week">По неделям</option>
+                <option value="month">По месяцам</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Объект:</label>
+            <select id="reportObjectFilter" class="filter-select">
+                <option value="all">Все</option>
+                <option value="Тепловые сети">Тепловые сети</option>
+                <option value="Водоканал">Водоканал</option>
+                <option value="Канализация">Канализация</option>
+                <option value="Электрические сети">Электрические сети</option>
+                <option value="ХВС">ХВС</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Статус:</label>
+            <select id="reportStatusFilter" class="filter-select">
+                <option value="all">Все</option>
+                <option value="active">Активные</option>
+                <option value="closed">Закрытые</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Исполнитель:</label>
+            <select id="reportAssigneeFilter" class="filter-select">
+                <option value="all">Все</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn-primary" onclick="applyReportFilters()">Применить фильтры</button>
+            <button class="btn-secondary" onclick="resetReportFilters()">Сбросить</button>
+        </div>
+    </div>
+
+    <!-- Дашборд с графиками -->
+    <div class="dashboard-grid">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Количество инцидентов</h3>
+                <span class="chart-subtitle" id="incidentCountLabel">за период</span>
+            </div>
+            <canvas id="incidentTimelineChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Статусы инцидентов</h3>
+            </div>
+            <canvas id="incidentStatusChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Инциденты по объектам</h3>
+            </div>
+            <canvas id="incidentObjectChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Загрузка транспорта</h3>
+            </div>
+            <canvas id="transportStatusChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Среднее время устранения</h3>
+                <span class="chart-subtitle" id="avgResolutionTimeLabel">—</span>
+            </div>
+            <canvas id="resolutionTimeChart"></canvas>
+        </div>
+        <!-- Блок частых причин -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Частые причины</h3>
+            </div>
+            <div id="topReasonsList" style="font-size:13px;padding:4px 0;overflow-y:auto;flex:1;max-height:140px;">
+                <div style="color:var(--text-muted);text-align:center;">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблицы отчётов -->
+    <div class="reports-tabs">
+        <button class="report-tab active" data-tab="incidents" onclick="switchReportTab('incidents')">Инциденты</button>
+        <button class="report-tab" data-tab="transport" onclick="switchReportTab('transport')">Транспорт</button>
+        <button class="report-tab" data-tab="requests" onclick="switchReportTab('requests')">Заявки</button>
+        <button class="report-tab" data-tab="users" onclick="switchReportTab('users')">Сотрудники</button>
+    </div>
+
+    <div class="report-table-wrapper">
+        <div id="reportIncidentsTable" class="report-table-content active">
+            <div class="table-controls">
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportReport('incidents', 'xlsx')"><i class="fas fa-file-excel"></i> XLSX</button>
+                    <button class="btn-export" onclick="exportReport('incidents', 'pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn-export" onclick="exportReport('incidents', 'csv')"><i class="fas fa-file-csv"></i> CSV</button>
+                </div>
+                <div class="table-search">
+                    <input type="text" class="search-input" placeholder="Поиск по таблице..." oninput="filterReportTable(this.value)">
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="incidents-table" id="reportIncidentsTableBody">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Начало</th>
+                            <th>Адрес</th>
+                            <th>Объект</th>
+                            <th>Причина</th>
+                            <th>Статус</th>
+                            <th>Длительность</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportIncidentsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="reportTransportTable" class="report-table-content" style="display:none;">
+            <div class="table-controls">
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportReport('transport', 'xlsx')"><i class="fas fa-file-excel"></i> XLSX</button>
+                    <button class="btn-export" onclick="exportReport('transport', 'pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn-export" onclick="exportReport('transport', 'csv')"><i class="fas fa-file-csv"></i> CSV</button>
+                </div>
+                <div class="table-search">
+                    <input type="text" class="search-input" placeholder="Поиск..." oninput="filterReportTable(this.value)">
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="transport-table" id="reportTransportTableBody">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Транспорт</th>
+                            <th>Водитель</th>
+                            <th>Статус</th>
+                            <th>Время в работе</th>
+                            <th>Выездов</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTransportTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="reportRequestsTable" class="report-table-content" style="display:none;">
+            <div class="table-controls">
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportReport('requests', 'xlsx')"><i class="fas fa-file-excel"></i> XLSX</button>
+                    <button class="btn-export" onclick="exportReport('requests', 'pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn-export" onclick="exportReport('requests', 'csv')"><i class="fas fa-file-csv"></i> CSV</button>
+                </div>
+                <div class="table-search">
+                    <input type="text" class="search-input" placeholder="Поиск..." oninput="filterReportTable(this.value)">
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="incidents-table" id="reportRequestsTableBody">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Статус</th>
+                            <th>Приоритет</th>
+                            <th>Создана</th>
+                            <th>Исполнитель</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportRequestsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="reportUsersTable" class="report-table-content" style="display:none;">
+            <div class="table-controls">
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportReport('users', 'xlsx')"><i class="fas fa-file-excel"></i> XLSX</button>
+                    <button class="btn-export" onclick="exportReport('users', 'pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn-export" onclick="exportReport('users', 'csv')"><i class="fas fa-file-csv"></i> CSV</button>
+                </div>
+                <div class="table-search">
+                    <input type="text" class="search-input" placeholder="Поиск..." oninput="filterReportTable(this.value)">
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="incidents-table" id="reportUsersTableBody">
+                    <thead>
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Роль</th>
+                            <th>Закрыто инцидентов</th>
+                            <th>Среднее время (ч)</th>
+                            <th>Активных задач</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportUsersTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка загрузки шаблонов -->
+<div class="modal-overlay" id="templateModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-folder-open"></i> Загрузить шаблон</h2>
+            <button class="modal-close" onclick="closeTemplateModal()">✕</button>
+        </div>
+        <div id="templateList" style="max-height:300px;overflow-y:auto;"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeTemplateModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.reports-page {
+    max-width: 100%;
+}
+.reports-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 14px 18px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+    align-items: center;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.filter-group label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.filter-input, .filter-select {
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+    font-size: 12px;
+    height: 30px;
+    outline: none;
+}
+.filter-input:focus, .filter-select:focus {
+    border-color: #4a8adf;
+    background: rgba(255,255,255,0.08);
+}
+.filter-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.chart-card {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+}
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+}
+.chart-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.chart-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.chart-card canvas {
+    flex: 1;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 150px;
+    min-height: 0;
+}
+#topReasonsList {
+    font-size: 13px;
+    padding: 4px 0;
+    overflow-y: auto;
+    flex: 1;
+    max-height: 140px;
+}
+.reports-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.report-tab {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.report-tab:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+}
+.report-tab.active {
+    background: var(--accent-gradient);
+    color: white;
+}
+.report-table-wrapper {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    overflow-x: auto;
+}
+.table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.export-buttons {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.btn-export {
+    padding: 4px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    background: rgba(74,138,223,0.12);
+    color: #4a8adf;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.btn-export:hover {
+    background: rgba(74,138,223,0.25);
+}
+.btn-export i {
+    font-size: 13px;
+}
+.table-search input {
+    height: 28px;
+    min-width: 150px;
+}
+.table-scroll {
+    overflow-x: auto;
+}
+#reportIncidentsTbody td, #reportTransportTbody td, #reportRequestsTbody td, #reportUsersTbody td {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+@media (max-width: 1024px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .reports-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-actions {
+        margin-left: 0;
+    }
+    .chart-card {
+        height: 180px;
+    }
+    .chart-card canvas {
+        max-height: 120px;
+    }
+}
+</style>

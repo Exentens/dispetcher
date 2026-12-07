@@ -1,0 +1,377 @@
+<!--
+  Файл: static/components/pages/summaries.html
+  Страница сводок: список + загрузка (drag&drop или выбор) + просмотр Excel + экспорт
+-->
+<div class="summaries-page">
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-file-excel"></i> Сводки</h1>
+            <div class="subtitle">Всего: <span id="summaryCount">0</span></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openSummaryUploadModal()" id="uploadSummaryBtn" style="background:#2E7D32 !important;">
+                <i class="fas fa-plus"></i> Загрузить сводку
+            </button>
+        </div>
+    </div>
+
+    <div id="summariesEmpty" style="display:none;text-align:center;padding:60px 20px;color:var(--text-muted);">
+        <i class="fas fa-folder-open" style="font-size:56px;opacity:0.3;display:block;margin-bottom:16px;"></i>
+        <p>Сводок пока нет. Загрузите первый Excel-файл.</p>
+    </div>
+
+    <div id="summariesList" class="summaries-list"></div>
+</div>
+
+<!-- Модалка загрузки сводки -->
+<div class="modal-overlay" id="summaryUploadModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-file-excel"></i> Загрузить сводку</h2>
+            <button class="modal-close" onclick="closeSummaryUploadModal()">✕</button>
+        </div>
+        <form id="summaryUploadForm" onsubmit="submitSummaryUpload(event)">
+            <div class="form-group">
+                <label>Название <span class="required">*</span></label>
+                <input type="text" id="summaryTitle" placeholder="Например: Сводка за октябрь" required>
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea id="summaryDescription" rows="2" placeholder="Необязательно"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Excel-файл <span class="required">*</span></label>
+                <div id="summaryDropZone" class="summary-dropzone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="summary-dropzone-text">Перетащите файл или кликните</div>
+                    <div class="summary-dropzone-hint">Поддерживаются .xlsx и .xls</div>
+                </div>
+                <input type="file" id="summaryFileInput" accept=".xlsx,.xls" style="display:none;">
+                <div id="summaryFilePreview" style="margin-top:10px;"></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeSummaryUploadModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Загрузить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка просмотра сводки -->
+<div class="modal-overlay" id="summaryViewModal">
+    <div class="modal" style="max-width: 1200px; width: 95%;">
+        <div class="modal-header">
+            <h2><i class="fas fa-file-excel"></i> <span id="summaryViewTitle">Сводка</span></h2>
+            <button class="modal-close" onclick="closeSummaryViewModal()">✕</button>
+        </div>
+        <div class="summary-view-meta" id="summaryViewMeta" style="margin-bottom:10px;font-size:12px;color:var(--text-muted);"></div>
+        <div class="summary-view-tabs" id="summaryViewTabs"></div>
+        <div class="summary-view-body" id="summaryViewBody">
+            <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                <i class="fas fa-spinner fa-spin" style="font-size:24px;"></i>
+                <p>Загрузка...</p>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeSummaryViewModal()">Закрыть</button>
+            <button class="btn-primary" id="summaryDownloadBtn" style="background:#2E7D32 !important;">
+                <i class="fas fa-download"></i> Скачать Excel
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ============ СТРАНИЦА СВОДОК ============ */
+.summaries-page {
+    max-width: 100%;
+    padding: 0 4px;
+}
+
+.summaries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+.summary-item:hover {
+    border-color: rgba(74, 138, 223, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.summary-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: rgba(46, 204, 113, 0.12);
+    color: #2ecc71;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.summary-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.summary-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.summary-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.summary-meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.summary-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.summary-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.summary-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.summary-btn.view {
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.summary-btn.view:hover {
+    background: rgba(74, 138, 223, 0.25);
+    transform: scale(1.05);
+}
+.summary-btn.download {
+    background: rgba(46, 204, 113, 0.12);
+    color: #2ecc71;
+}
+.summary-btn.download:hover {
+    background: rgba(46, 204, 113, 0.25);
+    transform: scale(1.05);
+}
+.summary-btn.delete {
+    background: rgba(255, 71, 87, 0.12);
+    color: #ff4757;
+}
+.summary-btn.delete:hover {
+    background: rgba(255, 71, 87, 0.25);
+    transform: scale(1.05);
+}
+
+/* Dropzone для загрузки */
+.summary-dropzone {
+    border: 2px dashed var(--border-color);
+    border-radius: 10px;
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(74, 138, 223, 0.03);
+    transition: all 0.2s ease;
+}
+.summary-dropzone:hover,
+.summary-dropzone.dragover {
+    border-color: #4a8adf;
+    background: rgba(74, 138, 223, 0.1);
+}
+.summary-dropzone i {
+    font-size: 26px;
+    color: #4a8adf;
+    display: block;
+    margin-bottom: 8px;
+}
+.summary-dropzone-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.summary-dropzone-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.summary-file-selected {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(46, 204, 113, 0.08);
+    border: 1px solid rgba(46, 204, 113, 0.25);
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+.summary-file-selected i {
+    color: #2ecc71;
+    font-size: 18px;
+}
+.summary-file-selected .file-size {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-left: auto;
+}
+.summary-file-selected .file-clear {
+    background: none;
+    border: none;
+    color: #ff4757;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+.summary-file-selected .file-clear:hover {
+    background: rgba(255, 71, 87, 0.15);
+}
+
+/* Просмотр сводки */
+.summary-view-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 6px;
+}
+.summary-tab {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.summary-tab:hover {
+    background: rgba(74, 138, 223, 0.08);
+    color: var(--text-primary);
+}
+.summary-tab.active {
+    background: var(--accent-gradient);
+    color: white;
+}
+
+.summary-table-wrap {
+    max-height: 60vh;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 100%;
+}
+.summary-table th,
+.summary-table td {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-primary);
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.summary-table th {
+    background: rgba(74, 138, 223, 0.08);
+    font-weight: 700;
+    color: var(--text-primary);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.summary-truncated {
+    padding: 8px 12px;
+    background: rgba(247, 183, 49, 0.1);
+    color: #e6a020;
+    font-size: 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid rgba(247, 183, 49, 0.25);
+}
+
+/* Светлая тема */
+body.theme-light .summary-item {
+    background: #ffffff;
+    border-color: rgba(0,0,0,0.08);
+}
+body.theme-light .summary-table th {
+    background: rgba(26, 74, 138, 0.06);
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+    .summary-item {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+    }
+    .summary-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    .summary-title {
+        font-size: 13px;
+    }
+    .summary-table {
+        font-size: 11px;
+    }
+    .summary-table th,
+    .summary-table td {
+        padding: 4px 6px;
+        max-width: 200px;
+    }
+    #summaryViewModal .modal {
+        width: 98% !important;
+        padding: 12px 14px !important;
+    }
+}
+</style>

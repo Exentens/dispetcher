@@ -1,0 +1,250 @@
+<!--
+  Файл: static/components/pages/home.html
+  - Кнопка "В путь" для запланированных поездок
+  - Двойной клик по заметке открывает модалку просмотра
+  - Кнопка "Добавить заметку" будет скрыта для не-диспетчеров через JS
+-->
+<div class="welcome-section animate-in">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+            <h1>👋 Добро пожаловать, <span id="welcomeUser">Администратор</span></h1>
+            <div class="subtitle">
+                Сегодня <span id="todayDate"></span>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="refreshHome()" title="Обновить данные">
+            <i class="fas fa-sync-alt"></i> Обновить
+        </button>
+    </div>
+</div>
+
+<div class="stats-grid animate-in animate-in-delay-1" style="grid-template-columns: 1fr 1fr;">
+    <div class="stat-card" onclick="switchPage('incidents')" style="cursor:pointer;">
+        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-label">Всего инцидентов</div>
+        <div class="stat-value" id="statTotalIncidents">0</div>
+        <div style="font-size:13px;font-weight:500;color:#4a5a70;margin-top:2px;">
+            Активных: <span id="statActiveIncidentsSmall">0</span> ·
+            Сегодня: <span id="statTodayIncidentsSmall">0</span>
+        </div>
+    </div>
+    <div class="stat-card" onclick="switchPage('transport')" style="cursor:pointer;">
+        <div class="stat-icon"><i class="fas fa-truck"></i></div>
+        <div class="stat-label">Транспорт в работе</div>
+        <div class="stat-value" id="statTransportWork">0</div>
+        <div style="font-size:13px;font-weight:500;color:#4a5a70;margin-top:2px;">Всего: <span id="statTransportTotal">0</span></div>
+    </div>
+</div>
+
+<div class="home-grid animate-in animate-in-delay-2">
+    <div class="left-col">
+        <div class="home-block">
+            <div class="block-header">
+                <h3><i class="fas fa-clipboard-list"></i> Активные инциденты</h3>
+                <span class="more-link" onclick="switchPage('incidents')">Все →</span>
+            </div>
+            <div id="homeIncidentsList"></div>
+        </div>
+        <div class="home-block">
+            <div class="block-header">
+                <h3><i class="fas fa-truck"></i> Запланированные поездки</h3>
+                <span class="more-link" onclick="switchPage('transport')">Все →</span>
+            </div>
+            <div id="homeTripsList"></div>
+        </div>
+    </div>
+    <div class="right-col">
+        <div class="home-block" style="flex:1;">
+            <div class="block-header">
+                <h3><i class="fas fa-sticky-note" style="color:#f7b731;"></i> Заметки <span id="noteCount" style="font-size:11px;color:#4a5a70;font-weight:400;"></span></h3>
+                <button class="btn-add-note" id="addNoteBtn" onclick="openNoteModal()">➕ Добавить</button>
+            </div>
+            <div id="notesHint" style="font-size:10px;color:#4a5a70;margin-bottom:6px;">
+                💡 Двойной клик для просмотра · Перетаскивайте для изменения порядка
+            </div>
+            <div id="homeNotesList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка для создания/редактирования заметки -->
+<div class="modal-overlay" id="noteModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2 id="noteModalTitle"><i class="fas fa-sticky-note"></i> Заметка</h2>
+            <button class="modal-close" onclick="closeNoteModal()">✕</button>
+        </div>
+        <form id="noteForm" onsubmit="saveNote(event)">
+            <input type="hidden" id="noteEditId" value="">
+            <div class="form-group">
+                <label>Текст заметки <span class="required">*</span></label>
+                <textarea id="noteText" rows="4" style="width:100%;" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Цвет</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;" id="colorPalette"></div>
+                <div style="margin-top:6px;">
+                    <input type="color" id="noteColorPicker" value="#4a8adf" style="width:40px;height:40px;border:none;padding:0;cursor:pointer;">
+                    <span style="font-size:12px;color:#7a8aa0;margin-left:6px;">Выберите свой цвет</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Видимость</label>
+                <select id="noteModalVisibility">
+                    <option value="all">👥 Для всех</option>
+                    <option value="private">🔒 Лично</option>
+                </select>
+            </div>
+            <div id="noteAuthorDisplay" style="display:none;font-size:12px;color:#7a8aa0;margin-top:-4px;margin-bottom:12px;border-top:1px solid var(--border-color);padding-top:8px;">
+                <i class="fas fa-user"></i> Создал: <span id="noteAuthorName"></span>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeNoteModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка для просмотра заметки -->
+<div class="modal-overlay" id="viewNoteModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2 id="viewNoteTitle"><i class="fas fa-sticky-note"></i> Заметка</h2>
+            <button class="modal-close" onclick="closeViewNoteModal()">✕</button>
+        </div>
+        <div id="viewNoteBody" style="padding:4px 0;">
+            <div style="background:var(--bg-secondary);border-radius:8px;padding:16px;border:1px solid var(--border-color);">
+                <div id="viewNoteText" style="font-size:14px;white-space:pre-wrap;word-wrap:break-word;margin-bottom:12px;"></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:#7a8aa0;border-top:1px solid var(--border-color);padding-top:8px;">
+                    <span><i class="fas fa-user"></i> <span id="viewNoteAuthor"></span></span>
+                    <span><i class="fas fa-calendar-alt"></i> <span id="viewNoteDate"></span></span>
+                </div>
+                <div style="margin-top:6px;font-size:11px;color:#7a8aa0;">
+                    <span id="viewNoteVisibility"></span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeViewNoteModal()">Закрыть</button>
+            <button class="btn-primary" id="viewNoteEditBtn" style="background:rgba(74,138,223,0.15) !important;color:#4a8adf !important;display:none;">
+                <i class="fas fa-edit"></i> Редактировать
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.note-item-mini .note-text {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 350px;
+    display: inline-block;
+    vertical-align: middle;
+}
+@media (max-width: 768px) {
+    .note-item-mini .note-text {
+        max-width: 180px;
+    }
+}
+@media (max-width: 480px) {
+    .note-item-mini .note-text {
+        max-width: 120px;
+    }
+}
+.color-dot {
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+.color-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.color-swatch:hover {
+    transform: scale(1.1);
+}
+.color-swatch.active {
+    border-color: white;
+    box-shadow: 0 0 0 2px #4a8adf;
+}
+.home-trip-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-color);
+    margin-bottom: 4px;
+    transition: var(--transition);
+    cursor: pointer;
+    min-height: 40px;
+}
+.home-trip-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(74,138,223,0.2);
+}
+.home-trip-item .trip-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.home-trip-item .trip-info .trip-title {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+.home-trip-item .trip-info .trip-sub {
+    font-size: 10px;
+    color: #4a5a70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home-trip-item .trip-time {
+    font-size: 11px;
+    color: #4a8adf;
+    white-space: nowrap;
+    font-weight: 500;
+    flex-shrink: 0;
+    padding: 0 4px;
+}
+.btn-start-home {
+    padding: 3px 10px;
+    border: none;
+    border-radius: 4px;
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    font-size: 11px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    height: 28px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.btn-start-home:hover {
+    background: rgba(46, 204, 113, 0.3);
+    transform: scale(1.05);
+}
+.btn-start-home i {
+    font-size: 10px;
+}
+</style>

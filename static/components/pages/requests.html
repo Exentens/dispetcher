@@ -1,0 +1,593 @@
+<!--
+  requests.html — красивый дизайн заявок, без модалки (она в index.html)
+-->
+<div class="requests-page">
+
+    <!-- Заглушка для не-админов -->
+    <div id="requestsUnderConstruction" style="display:none;text-align:center;padding:60px 20px;color:var(--text-muted);">
+        <i class="fas fa-hard-hat" style="font-size:64px;opacity:0.3;display:block;margin-bottom:20px;"></i>
+        <h2 style="margin-bottom:8px;">Раздел в разработке</h2>
+        <p>Функционал заявок будет доступен в ближайшее время.</p>
+    </div>
+
+    <!-- Основной контент -->
+    <div id="requestsMainContent" style="display:none;">
+
+        <!-- Шапка с заголовком -->
+        <div class="req-header">
+            <div>
+                <h1><i class="fas fa-clipboard-list"></i> Заявки</h1>
+                <p class="req-subtitle">Управление внутренними заявками компании</p>
+            </div>
+            <button class="req-btn-primary" onclick="openCreateRequestModal()">
+                <i class="fas fa-plus"></i>
+                <span>Новая заявка</span>
+            </button>
+        </div>
+
+        <!-- Карточки статистики -->
+        <div class="req-stats-grid">
+            <div class="req-stat-card" data-filter="all" onclick="filterRequests('all')">
+                <div class="req-stat-icon" style="background: rgba(74,138,223,0.12); color:#4a8adf;">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="req-stat-content">
+                    <div class="req-stat-label">Всего</div>
+                    <div class="req-stat-value" id="statTotalRequests">0</div>
+                </div>
+            </div>
+            <div class="req-stat-card" data-filter="новая" onclick="filterRequests('новая')">
+                <div class="req-stat-icon" style="background: rgba(247,183,49,0.15); color:#f7b731;">
+                    <i class="fas fa-file-circle-plus"></i>
+                </div>
+                <div class="req-stat-content">
+                    <div class="req-stat-label">Новые</div>
+                    <div class="req-stat-value" id="statNewRequests">0</div>
+                </div>
+            </div>
+            <div class="req-stat-card" data-filter="актуальная" onclick="filterRequests('актуальная')">
+                <div class="req-stat-icon" style="background: rgba(74,138,223,0.15); color:#4a8adf;">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="req-stat-content">
+                    <div class="req-stat-label">Актуальные</div>
+                    <div class="req-stat-value" id="statActiveRequests">0</div>
+                </div>
+            </div>
+            <div class="req-stat-card" data-filter="завершена" onclick="filterRequests('завершена')">
+                <div class="req-stat-icon" style="background: rgba(46,204,113,0.15); color:#2ecc71;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="req-stat-content">
+                    <div class="req-stat-label">Завершённые</div>
+                    <div class="req-stat-value" id="statDoneRequests">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель фильтров -->
+        <div class="req-toolbar">
+            <div class="req-filter-tabs">
+                <button class="req-filter-tab active" data-filter="all" onclick="filterRequests('all')">
+                    <i class="fas fa-list"></i> Все
+                </button>
+                <button class="req-filter-tab" data-filter="новая" onclick="filterRequests('новая')">
+                    <i class="fas fa-circle" style="color:#f7b731;font-size:8px;"></i> Новые
+                </button>
+                <button class="req-filter-tab" data-filter="актуальная" onclick="filterRequests('актуальная')">
+                    <i class="fas fa-circle" style="color:#4a8adf;font-size:8px;"></i> Актуальные
+                </button>
+                <button class="req-filter-tab" data-filter="завершена" onclick="filterRequests('завершена')">
+                    <i class="fas fa-circle" style="color:#2ecc71;font-size:8px;"></i> Завершённые
+                </button>
+            </div>
+            <div class="req-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="requestSearch" placeholder="Поиск по названию..." oninput="searchRequests(this.value)">
+            </div>
+        </div>
+
+        <!-- Таблица заявок -->
+        <div class="req-table-wrapper">
+            <table class="req-table">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">ID</th>
+                        <th>Название</th>
+                        <th style="width:130px;">Статус</th>
+                        <th style="width:120px;">Приоритет</th>
+                        <th style="width:150px;">Дата создания</th>
+                        <th style="width:150px;">Автор</th>
+                        <th style="width:170px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ============ ЗАЯВКИ — КРАСИВЫЙ ДИЗАЙН ============ */
+
+.requests-page {
+    max-width: 100%;
+    padding: 0 4px;
+}
+
+/* ===== ШАПКА ===== */
+.req-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.req-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.req-header h1 i {
+    color: #4a8adf;
+}
+.req-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+.req-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 12px rgba(26, 74, 138, 0.25);
+}
+.req-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 20px rgba(26, 74, 138, 0.4);
+}
+.req-btn-primary i {
+    font-size: 12px;
+}
+
+/* ===== КАРТОЧКИ СТАТИСТИКИ ===== */
+.req-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.req-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+.req-stat-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: background 0.25s;
+}
+.req-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(74, 138, 223, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.req-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.req-stat-content {
+    min-width: 0;
+}
+.req-stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+}
+.req-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+/* ===== ПАНЕЛЬ ФИЛЬТРОВ ===== */
+.req-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    flex-wrap: wrap;
+}
+.req-filter-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.req-filter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+.req-filter-tab:hover {
+    background: rgba(74, 138, 223, 0.08);
+    color: var(--text-primary);
+}
+.req-filter-tab.active {
+    background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+    color: white;
+    box-shadow: 0 2px 8px rgba(26, 74, 138, 0.3);
+}
+.req-filter-tab.active i {
+    color: white !important;
+}
+.req-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.req-search i {
+    position: absolute;
+    left: 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    pointer-events: none;
+}
+.req-search input {
+    padding: 8px 14px 8px 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: rgba(74, 138, 223, 0.03);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    outline: none;
+    transition: all 0.2s;
+    min-width: 220px;
+}
+.req-search input:focus {
+    border-color: #4a8adf;
+    background: rgba(74, 138, 223, 0.08);
+    box-shadow: 0 0 0 3px rgba(74, 138, 223, 0.1);
+}
+.req-search input::placeholder {
+    color: var(--text-muted);
+}
+
+/* ===== ТАБЛИЦА ===== */
+.req-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    padding: 4px;
+}
+.req-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 900px;
+}
+.req-table thead th {
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+    background: rgba(74, 138, 223, 0.03);
+}
+.req-table thead th:first-child { border-top-left-radius: 8px; }
+.req-table thead th:last-child { border-top-right-radius: 8px; }
+
+.req-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.15s ease;
+    cursor: pointer;
+}
+.req-table tbody tr:hover {
+    background: rgba(74, 138, 223, 0.05);
+}
+.req-table tbody tr:last-child {
+    border-bottom: none;
+}
+.req-table tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+.req-table .req-id {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-weight: 700;
+    color: #4a8adf;
+    font-size: 12.5px;
+}
+.req-table .req-title {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Бейдж статуса */
+.req-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+}
+.req-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.req-status.новая {
+    background: rgba(247, 183, 49, 0.15);
+    color: #e6a020;
+}
+.req-status.актуальная {
+    background: rgba(74, 138, 223, 0.15);
+    color: #4a8adf;
+}
+.req-status.завершена {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+}
+
+/* Бейдж приоритета */
+.req-priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.req-priority.низкий {
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.req-priority.средний {
+    background: rgba(247, 183, 49, 0.15);
+    color: #e6a020;
+}
+.req-priority.высокий {
+    background: rgba(255, 107, 53, 0.15);
+    color: #ff6b35;
+}
+.req-priority.критический {
+    background: rgba(255, 71, 87, 0.15);
+    color: #ff4757;
+}
+
+.req-date {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.req-author {
+    color: var(--text-secondary);
+    font-size: 12.5px;
+}
+
+/* Действия */
+.req-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.req-action-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+}
+.req-action-btn.view {
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.req-action-btn.view:hover {
+    background: rgba(74, 138, 223, 0.25);
+    transform: scale(1.08);
+}
+.req-action-btn.edit {
+    background: rgba(247, 183, 49, 0.15);
+    color: #e6a020;
+}
+.req-action-btn.edit:hover {
+    background: rgba(247, 183, 49, 0.3);
+    transform: scale(1.08);
+}
+.req-action-btn.delete {
+    background: rgba(255, 71, 87, 0.12);
+    color: #ff4757;
+}
+.req-action-btn.delete:hover {
+    background: rgba(255, 71, 87, 0.25);
+    transform: scale(1.08);
+}
+
+/* ===== СВЕТЛАЯ ТЕМА ===== */
+body.theme-light .req-stat-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .req-stat-card:hover {
+    border-color: rgba(26, 74, 138, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+body.theme-light .req-toolbar {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .req-table-wrapper {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .req-table thead th {
+    background: rgba(0, 0, 0, 0.02);
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .req-table tbody tr {
+    border-bottom-color: rgba(0, 0, 0, 0.05);
+}
+body.theme-light .req-table tbody tr:hover {
+    background: rgba(26, 74, 138, 0.04);
+}
+body.theme-light .req-status.новая {
+    background: rgba(247, 183, 49, 0.2);
+    color: #b8860b;
+}
+body.theme-light .req-status.актуальная {
+    background: rgba(26, 74, 138, 0.12);
+    color: #1a4a8a;
+}
+body.theme-light .req-status.завершена {
+    background: rgba(39, 174, 96, 0.15);
+    color: #1a7a3a;
+}
+body.theme-light .req-priority.низкий {
+    background: rgba(26, 74, 138, 0.1);
+    color: #1a4a8a;
+}
+body.theme-light .req-priority.средний {
+    background: rgba(230, 160, 32, 0.15);
+    color: #b8860b;
+}
+body.theme-light .req-priority.высокий {
+    background: rgba(230, 100, 30, 0.15);
+    color: #c04a00;
+}
+body.theme-light .req-priority.критический {
+    background: rgba(220, 50, 60, 0.15);
+    color: #c0001a;
+}
+body.theme-light .req-action-btn.view {
+    background: rgba(26, 74, 138, 0.1);
+    color: #1a4a8a;
+}
+body.theme-light .req-action-btn.edit {
+    background: rgba(230, 160, 32, 0.15);
+    color: #b8860b;
+}
+body.theme-light .req-action-btn.delete {
+    background: rgba(220, 50, 60, 0.1);
+    color: #c0001a;
+}
+body.theme-light .req-search input {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+body.theme-light .req-filter-tab {
+    color: #5a6a7a;
+}
+body.theme-light .req-filter-tab:hover {
+    background: rgba(26, 74, 138, 0.06);
+    color: #1a2332;
+}
+
+/* ===== АДАПТИВ ===== */
+@media (max-width: 1024px) {
+    .req-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 768px) {
+    .req-header h1 { font-size: 19px; }
+    .req-subtitle { font-size: 11.5px; }
+    .req-btn-primary { padding: 8px 16px; font-size: 12px; }
+    .req-stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .req-stat-card { padding: 12px 14px; gap: 10px; }
+    .req-stat-icon { width: 36px; height: 36px; font-size: 15px; }
+    .req-stat-value { font-size: 18px; }
+    .req-stat-label { font-size: 10px; }
+    .req-toolbar { padding: 6px 8px; gap: 8px; }
+    .req-filter-tab { padding: 6px 12px; font-size: 11.5px; }
+    .req-search input { min-width: 150px; padding: 6px 12px 6px 30px; font-size: 11.5px; }
+    .req-table { font-size: 11.5px; min-width: 700px; }
+    .req-table thead th { padding: 8px 10px; font-size: 9.5px; }
+    .req-table tbody td { padding: 8px 10px; }
+    .req-action-btn { width: 28px; height: 28px; font-size: 11px; }
+}
+@media (max-width: 480px) {
+    .req-header { gap: 8px; }
+    .req-btn-primary { width: 100%; justify-content: center; }
+    .req-stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .req-stat-card { padding: 10px; gap: 8px; }
+    .req-stat-value { font-size: 16px; }
+    .req-filter-tabs { width: 100%; }
+    .req-filter-tab { flex: 1; justify-content: center; padding: 5px 8px; font-size: 11px; }
+    .req-search { width: 100%; }
+    .req-search input { width: 100%; min-width: 0; }
+}
+</style>

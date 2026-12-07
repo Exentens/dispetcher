@@ -1,0 +1,1525 @@
+<!--
+  Файл: static/components/pages/admin.html
+  - Поле "Должность" в модалке пользователя
+  - ID транспорта и водителя редактируются
+-->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Админ-панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .admin-header h1 i {
+            color: #f7b731;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .admin-tab:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .admin-tab.active {
+            background: var(--accent-gradient);
+            color: white;
+        }
+        .admin-tab-content {
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
+        .admin-tab-content.active {
+            display: block;
+        }
+        .admin-table-wrapper {
+            overflow-x: auto;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            padding: 2px;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 600px;
+        }
+        .admin-table thead {
+            background: rgba(255,255,255,0.03);
+        }
+        .admin-table thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .admin-table tbody tr:nth-child(even) {
+            background: rgba(255,255,255,0.03);
+        }
+        .admin-table tbody tr:hover {
+            background: rgba(74,138,223,0.06);
+        }
+        .admin-table tbody td {
+            padding: 8px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .admin-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .admin-actions button {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-admin-edit {
+            background: rgba(74,138,223,0.15);
+            color: #4a8adf;
+        }
+        .btn-admin-edit:hover {
+            background: rgba(74,138,223,0.3);
+        }
+        .btn-admin-delete {
+            background: rgba(255,71,87,0.15);
+            color: #ff4757;
+        }
+        .btn-admin-delete:hover {
+            background: rgba(255,71,87,0.3);
+        }
+        .btn-admin-add {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-admin-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(26,74,138,0.4);
+        }
+        .admin-empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .admin-empty i {
+            font-size: 48px;
+            opacity: 0.3;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .back-link {
+            color: #4a8adf;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .role-badge.admin { background: rgba(255,71,87,0.2); color: #ff4757; }
+        .role-badge.dispatcher { background: rgba(74,138,223,0.2); color: #4a8adf; }
+        .role-badge.mechanic { background: rgba(247,183,49,0.2); color: #f7b731; }
+        .role-badge.observer { background: rgba(74,90,112,0.2); color: #7a8aa0; }
+        .role-badge.master { background: rgba(46,204,113,0.2); color: #2ecc71; }
+        .role-badge.default { background: rgba(74,90,112,0.2); color: #7a8aa0; }
+        .role-badge.deputy { background: rgba(155,89,182,0.2); color: #9b59b6; }
+        .role-badge.director { background: rgba(241,196,15,0.2); color: #f1c40f; }
+        .role-badge.software { background: rgba(26,188,156,0.2); color: #1abc9c; }
+        .role-badge.lead { background: rgba(230,126,34,0.2); color: #e67e22; }
+
+        .settings-section {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 20px 24px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .settings-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .settings-section .form-group {
+            margin-bottom: 12px;
+        }
+        .settings-section .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .settings-section .form-group input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        .settings-section .form-group input[type="text"]:focus {
+            border-color: #4a8adf;
+            outline: none;
+            background: rgba(255,255,255,0.08);
+        }
+        .settings-section .form-group .preview {
+            margin-top: 8px;
+            max-width: 100%;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .settings-section .form-group .preview img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            display: block;
+        }
+        .settings-section .btn-save {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .settings-section .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(26,74,138,0.4);
+        }
+        .settings-section .btn-reset {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255,71,87,0.15);
+            color: #ff4757;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-left: 8px;
+        }
+        .settings-section .btn-reset:hover {
+            background: rgba(255,71,87,0.25);
+        }
+
+        .module-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .module-item .module-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .module-item .module-info .module-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .module-item .module-info .module-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .module-item .module-toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        .module-item .module-toggle.active {
+            background: #2ecc71;
+        }
+        .module-item .module-toggle .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .module-item .module-toggle.active .toggle-knob {
+            transform: translateX(22px);
+        }
+
+        .activity-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .activity-stat {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            text-align: center;
+        }
+        .activity-stat .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .activity-stat .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .activity-stat .value.accent {
+            color: #4a8adf;
+        }
+        .activity-stat .value.small {
+            font-size: 14px;
+        }
+
+        .action-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .action-badge.login { background: rgba(46,204,113,0.2); color: #2ecc71; }
+        .action-badge.logout { background: rgba(74,90,112,0.3); color: #7a8aa0; }
+        .action-badge.view { background: rgba(74,138,223,0.15); color: #4a8adf; }
+        .action-badge.create { background: rgba(46,204,113,0.18); color: #2ecc71; }
+        .action-badge.edit { background: rgba(247,183,49,0.2); color: #f7b731; }
+        .action-badge.delete { background: rgba(255,71,87,0.2); color: #ff4757; }
+        .action-badge.other { background: rgba(155,89,182,0.2); color: #9b59b6; }
+
+        .filter-select, .filter-input {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+            height: 34px;
+        }
+        .filter-select:focus, .filter-input:focus {
+            border-color: #4a8adf;
+            background: rgba(255,255,255,0.08);
+        }
+        .filter-select option {
+            background: #1a2a3a;
+            color: #e8edf5;
+        }
+
+        /* Стили для input[type="number"] */
+        .admin-container input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        .admin-container input[type="number"]:focus {
+            border-color: #4a8adf;
+            outline: none;
+            background: rgba(255,255,255,0.08);
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1><i class="fas fa-crown"></i> Админ-панель</h1>
+                <p style="color: var(--text-muted);">Управление пользователями, транспортом, водителями, модулями и настройками</p>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <span style="color:var(--text-muted);font-size:13px;">
+                    <i class="fas fa-user"></i> <span id="adminUserDisplay"></span>
+                </span>
+                <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> На главную</a>
+                <a href="/logout" class="back-link" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Выйти</a>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="users" onclick="switchAdminTab('users')">
+                <i class="fas fa-users"></i> Пользователи
+            </button>
+            <button class="admin-tab" data-tab="vehicles" onclick="switchAdminTab('vehicles')">
+                <i class="fas fa-truck"></i> Транспорт
+            </button>
+            <button class="admin-tab" data-tab="drivers" onclick="switchAdminTab('drivers')">
+                <i class="fas fa-user-tie"></i> Водители
+            </button>
+            <button class="admin-tab" data-tab="modules" onclick="switchAdminTab('modules')">
+                <i class="fas fa-puzzle-piece"></i> Модули
+            </button>
+            <button class="admin-tab" data-tab="activity" onclick="switchAdminTab('activity')">
+                <i class="fas fa-history"></i> Активность
+            </button>
+            <button class="admin-tab" data-tab="settings" onclick="switchAdminTab('settings')">
+                <i class="fas fa-cog"></i> Настройки
+            </button>
+        </div>
+
+        <!-- Вкладка: Пользователи -->
+        <div id="adminUsers" class="admin-tab-content active">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+                <input type="text" id="adminUserSearch" class="search-input" placeholder="🔍 Поиск..." oninput="filterAdminUsers()" style="padding:8px 14px;border-radius:6px;border:1px solid var(--border-color);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:13px;">
+                <button class="btn-admin-add" onclick="openAdminAddUser()">
+                    <i class="fas fa-plus"></i> Добавить пользователя
+                </button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">ID</th>
+                            <th>Логин</th>
+                            <th>Ф.И.О.</th>
+                            <th>Должность</th>
+                            <th>Роль</th>
+                            <th>Последний вход</th>
+                            <th style="width:150px;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка: Транспорт -->
+        <div id="adminVehicles" class="admin-tab-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <input type="text" id="adminVehicleSearch" class="filter-input" placeholder="🔍 Поиск..." oninput="filterAdminVehicles()" style="min-width:180px;">
+                    <select id="adminVehicleStatusFilter" class="filter-select" onchange="filterAdminVehicles()">
+                        <option value="all">Все статусы</option>
+                        <option value="в_работе">В работе</option>
+                        <option value="ожидание">Ожидание</option>
+                        <option value="ремонт">Ремонт</option>
+                        <option value="в_гараже">В гараже</option>
+                    </select>
+                </div>
+                <button class="btn-admin-add" onclick="openAdminAddVehicle()">
+                    <i class="fas fa-plus"></i> Добавить транспорт
+                </button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">ID</th>
+                            <th>Название</th>
+                            <th>Гос. номер</th>
+                            <th>Водитель</th>
+                            <th>Статус</th>
+                            <th style="width:150px;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminVehiclesBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка: Водители -->
+        <div id="adminDrivers" class="admin-tab-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+                <input type="text" id="adminDriverSearch" class="filter-input" placeholder="🔍 Поиск..." oninput="filterAdminDrivers()" style="min-width:180px;">
+                <button class="btn-admin-add" onclick="openAdminAddDriver()">
+                    <i class="fas fa-plus"></i> Добавить водителя
+                </button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">ID</th>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th style="width:150px;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminDriversBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка: Модули -->
+        <div id="adminModules" class="admin-tab-content">
+            <div class="settings-section">
+                <h3>Управление модулями</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+                    Включайте или отключайте модули системы. Отключённые модули не будут видны пользователям и их API-эндпоинты будут заблокированы.
+                </p>
+                <div id="modulesContainer"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Активность -->
+        <div id="adminActivity" class="admin-tab-content">
+            <div class="settings-section">
+                <h3><i class="fas fa-history" style="color:#4a8adf;"></i> Активность пользователей</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+                    Полный журнал действий: входы, выходы, просмотры, редактирования, удаления.
+                </p>
+
+                <div class="activity-stats-grid" id="activityStats"></div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+                    <select id="activityUserFilter" class="filter-select" onchange="loadActivity()">
+                        <option value="all">Все пользователи</option>
+                    </select>
+                    <select id="activityActionFilter" class="filter-select" onchange="loadActivity()">
+                        <option value="all">Все действия</option>
+                        <option value="login">Вход</option>
+                        <option value="logout">Выход</option>
+                        <option value="view_page">Просмотр страницы</option>
+                        <option value="view_incident">Просмотр инцидента</option>
+                        <option value="view_note">Просмотр заметки</option>
+                        <option value="create_incident">Создание инцидента</option>
+                        <option value="edit_incident">Редактирование инцидента</option>
+                        <option value="delete_incident">Удаление инцидента</option>
+                        <option value="close_incident">Закрытие инцидента</option>
+                        <option value="create_note">Создание заметки</option>
+                        <option value="edit_note">Редактирование заметки</option>
+                        <option value="delete_note">Удаление заметки</option>
+                        <option value="pin_note">Закрепление заметки</option>
+                        <option value="create_vehicle">Создание транспорта</option>
+                        <option value="edit_vehicle">Редактирование транспорта</option>
+                        <option value="delete_vehicle">Удаление транспорта</option>
+                        <option value="create_driver">Создание водителя</option>
+                        <option value="edit_driver">Редактирование водителя</option>
+                        <option value="delete_driver">Удаление водителя</option>
+                        <option value="start_trip">Запуск поездки</option>
+                        <option value="create_user">Создание пользователя</option>
+                        <option value="edit_user">Редактирование пользователя</option>
+                        <option value="delete_user">Удаление пользователя</option>
+                        <option value="create_request">Создание заявки</option>
+                        <option value="edit_request">Редактирование заявки</option>
+                        <option value="delete_request">Удаление заявки</option>
+                        <option value="send_message">Отправка сообщения</option>
+                        <option value="create_chat">Создание чата</option>
+                        <option value="delete_chat">Удаление чата</option>
+                        <option value="change_password">Смена пароля</option>
+                    </select>
+                    <input type="date" id="activityDateFrom" class="filter-input" onchange="loadActivity()" title="Дата с">
+                    <input type="date" id="activityDateTo" class="filter-input" onchange="loadActivity()" title="Дата по">
+                    <button class="btn-admin-add" onclick="loadActivity()" style="padding: 6px 16px;">
+                        <i class="fas fa-sync-alt"></i> Обновить
+                    </button>
+                    <button class="btn-admin-add" onclick="exportActivity()" style="padding: 6px 16px;background:#2E7D32;">
+                        <i class="fas fa-file-excel"></i> Экспорт
+                    </button>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="admin-table" style="min-width:900px;">
+                        <thead>
+                            <tr>
+                                <th style="width:150px;">Время</th>
+                                <th style="width:150px;">Пользователь</th>
+                                <th style="width:180px;">Действие</th>
+                                <th>Детали</th>
+                                <th style="width:130px;">IP-адрес</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Настройки -->
+        <div id="adminSettings" class="admin-tab-content">
+            <div class="settings-section">
+                <h3>Фон страницы авторизации</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+                    Укажите URL изображения, которое будет использоваться как фон на странице входа.
+                </p>
+                <div class="form-group">
+                    <label>Ссылка на изображение (URL)</label>
+                    <input type="text" id="loginBackgroundUrl" placeholder="https://example.com/background.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Предпросмотр</label>
+                    <div class="preview" id="loginBgPreview">
+                        <img id="loginBgPreviewImg" src="" alt="Предпросмотр фона" style="display:none; max-height:200px; width:100%; object-fit:contain;">
+                        <div id="loginBgPlaceholder" style="padding:20px; text-align:center; color:var(--text-muted);">Фон не задан</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-save" onclick="saveLoginBackground()"><i class="fas fa-save"></i> Сохранить</button>
+                    <button class="btn-reset" onclick="resetLoginBackground()"><i class="fas fa-undo"></i> Сбросить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Пользователь -->
+    <div class="modal-overlay" id="adminUserModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="adminUserModalTitle"><i class="fas fa-plus-circle"></i> Пользователь</h2>
+                <button class="modal-close" onclick="closeAdminUserModal()">✕</button>
+            </div>
+            <form id="adminUserForm" onsubmit="saveAdminUser(event)">
+                <input type="hidden" id="adminUserEditId">
+                <div class="form-group">
+                    <label>Логин <span class="required">*</span></label>
+                    <input type="text" id="adminUserUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль <span class="required" id="adminUserPassRequired">*</span></label>
+                    <div class="input-wrapper" style="position:relative;display:flex;align-items:center;">
+                        <input type="password" id="adminUserPassword" style="padding-right:44px;">
+                        <button type="button" class="toggle-password" onclick="toggleAdminPassword()" style="position:absolute;right:12px;background:none;border:none;color:#5a6a80;font-size:16px;cursor:pointer;">
+                            <i class="fas fa-eye" id="adminPasswordIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ф.И.О. (отображаемое имя)</label>
+                    <input type="text" id="adminUserDisplayName" placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="form-group">
+                    <label>Должность</label>
+                    <input type="text" id="adminUserPosition" placeholder="Старший диспетчер смены">
+                </div>
+                <div class="form-group">
+                    <label>Роль в системе <span class="required">*</span></label>
+                    <select id="adminUserRole" required>
+                        <option value="Наблюдатель">Наблюдатель</option>
+                        <option value="Диспетчер">Диспетчер</option>
+                        <option value="Механик">Механик</option>
+                        <option value="Мастер">Мастер</option>
+                        <option value="Инженер ПО">Инженер ПО</option>
+                        <option value="Ведущий инженер ПО">Ведущий инженер ПО</option>
+                        <option value="Заместитель технического директора">Заместитель технического директора</option>
+                        <option value="Технический Директор">Технический Директор</option>
+                        <option value="Администратор">Администратор</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminUserModal()">Отмена</button>
+                    <button type="submit" class="btn-submit">💾 Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка: Транспорт -->
+    <div class="modal-overlay" id="adminVehicleModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="adminVehicleModalTitle"><i class="fas fa-plus-circle"></i> Транспорт</h2>
+                <button class="modal-close" onclick="closeAdminVehicleModal()">✕</button>
+            </div>
+            <form id="adminVehicleForm" onsubmit="saveAdminVehicle(event)">
+                <input type="hidden" id="adminVehicleEditId">
+                <div class="form-group">
+                    <label>ID</label>
+                    <input type="number" id="adminVehicleId" min="1" placeholder="Оставьте пустым для авто-ID">
+                    <div style="font-size:11px;color:#7a8aa0;margin-top:4px;">Можно задать своё число вместо автоматического</div>
+                </div>
+                <div class="form-group">
+                    <label>Название <span class="required">*</span></label>
+                    <input type="text" id="adminVehicleName" required>
+                </div>
+                <div class="form-group">
+                    <label>Гос. номер</label>
+                    <input type="text" id="adminVehicleNumber">
+                </div>
+                <div class="form-group">
+                    <label>Водитель</label>
+                    <select id="adminVehicleDriver" class="driver-select">
+                        <option value="">Не назначен</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Статус <span class="required">*</span></label>
+                    <select id="adminVehicleStatus" required>
+                        <option value="в_работе">В работе</option>
+                        <option value="ожидание">Ожидание</option>
+                        <option value="ремонт">Ремонт</option>
+                        <option value="в_гараже" selected>В гараже</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Примечание</label>
+                    <textarea id="adminVehicleNotes"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminVehicleModal()">Отмена</button>
+                    <button type="submit" class="btn-submit">💾 Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка: Водитель -->
+    <div class="modal-overlay" id="adminDriverModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="adminDriverModalTitle"><i class="fas fa-plus-circle"></i> Водитель</h2>
+                <button class="modal-close" onclick="closeAdminDriverModal()">✕</button>
+            </div>
+            <form id="adminDriverForm" onsubmit="saveAdminDriver(event)">
+                <input type="hidden" id="adminDriverEditId">
+                <div class="form-group">
+                    <label>ID</label>
+                    <input type="number" id="adminDriverId" min="1" placeholder="Оставьте пустым для авто-ID">
+                    <div style="font-size:11px;color:#7a8aa0;margin-top:4px;">Можно задать своё число вместо автоматического</div>
+                </div>
+                <div class="form-group">
+                    <label>Имя <span class="required">*</span></label>
+                    <input type="text" id="adminDriverName" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="text" id="adminDriverPhone" placeholder="Оставьте пустым если не нужно">
+                    <div style="font-size:11px;color:#7a8aa0;margin-top:4px;">Необязательное поле</div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminDriverModal()">Отмена</button>
+                    <button type="submit" class="btn-submit">💾 Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var adminUsers = [];
+        var adminFilteredUsers = [];
+        var adminVehicles = [];
+        var adminFilteredVehicles = [];
+        var adminDrivers = [];
+        var adminFilteredDrivers = [];
+        var activityLoaded = false;
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(function(btn) {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.getElementById('adminUsers').classList.toggle('active', tab === 'users');
+            document.getElementById('adminVehicles').classList.toggle('active', tab === 'vehicles');
+            document.getElementById('adminDrivers').classList.toggle('active', tab === 'drivers');
+            document.getElementById('adminModules').classList.toggle('active', tab === 'modules');
+            document.getElementById('adminActivity').classList.toggle('active', tab === 'activity');
+            document.getElementById('adminSettings').classList.toggle('active', tab === 'settings');
+            if (tab === 'users') loadAdminUsers();
+            else if (tab === 'vehicles') loadAdminVehicles();
+            else if (tab === 'drivers') loadAdminDrivers();
+            else if (tab === 'modules') loadModulesTab();
+            else if (tab === 'activity') loadActivity();
+            else if (tab === 'settings') loadLoginBackground();
+        }
+
+        function showToast(message, type) {
+            var toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function apiGet(url) {
+            return fetch(url).then(function(res) {
+                if (!res.ok) throw new Error('Ошибка: ' + res.status);
+                return res.json();
+            }).catch(function(e) {
+                console.error('API Error:', e);
+                return null;
+            });
+        }
+
+        function apiPost(url, data) {
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(function(res) {
+                if (!res.ok) throw new Error('Ошибка: ' + res.status);
+                return res.json();
+            }).catch(function(e) {
+                console.error('API Error:', e);
+                return null;
+            });
+        }
+
+        function apiDelete(url) {
+            return fetch(url, { method: 'DELETE' }).then(function(res) {
+                if (!res.ok) throw new Error('Ошибка: ' + res.status);
+                return res.json();
+            }).catch(function(e) {
+                console.error('API Error:', e);
+                return null;
+            });
+        }
+
+        // ======================== ПОЛЬЗОВАТЕЛИ =========================
+
+        function loadAdminUsers() {
+            apiGet('/api/users')
+                .then(function(data) {
+                    if (data) {
+                        adminUsers = data;
+                        adminFilteredUsers = data.slice();
+                        renderAdminUsers();
+                    }
+                });
+        }
+
+        function renderAdminUsers() {
+            var tbody = document.getElementById('adminUsersBody');
+            if (!tbody) return;
+            var items = adminFilteredUsers;
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="admin-empty"><i class="fas fa-users"></i><p>Нет пользователей</p></div></td></tr>';
+                return;
+            }
+            var roleClasses = {
+                'Администратор': 'admin',
+                'Диспетчер': 'dispatcher',
+                'Механик': 'mechanic',
+                'Наблюдатель': 'observer',
+                'Мастер': 'master',
+                'Заместитель технического директора': 'deputy',
+                'Технический Директор': 'director',
+                'Инженер ПО': 'software',
+                'Ведущий инженер ПО': 'lead'
+            };
+            tbody.innerHTML = items.map(function(u) {
+                var roleClass = roleClasses[u.role] || 'default';
+                return '<tr>' +
+                    '<td>' + u.id + '</td>' +
+                    '<td><strong>' + u.username + '</strong></td>' +
+                    '<td>' + (u.display_name || '—') + '</td>' +
+                    '<td>' + (u.position || '—') + '</td>' +
+                    '<td><span class="role-badge ' + roleClass + '">' + u.role + '</span></td>' +
+                    '<td>' + (u.last_login ? u.last_login.slice(0, 16).replace('T', ' ') : '—') + '</td>' +
+                    '<td><div class="admin-actions">' +
+                    '<button class="btn-admin-edit" onclick="editAdminUser(' + u.id + ')"><i class="fas fa-edit"></i></button>' +
+                    (u.username !== 'admin' ? '<button class="btn-admin-delete" onclick="deleteAdminUser(' + u.id + ')"><i class="fas fa-trash"></i></button>' : '') +
+                    '</div></td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function filterAdminUsers() {
+            var search = document.getElementById('adminUserSearch').value.toLowerCase();
+            adminFilteredUsers = adminUsers.filter(function(u) {
+                return u.username.toLowerCase().includes(search) || 
+                       (u.display_name || '').toLowerCase().includes(search) ||
+                       (u.position || '').toLowerCase().includes(search) ||
+                       (u.role || '').toLowerCase().includes(search);
+            });
+            renderAdminUsers();
+        }
+
+        function openAdminAddUser() {
+            document.getElementById('adminUserModal').classList.add('show');
+            document.getElementById('adminUserModalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Добавить пользователя';
+            document.getElementById('adminUserForm').reset();
+            document.getElementById('adminUserEditId').value = '';
+            document.getElementById('adminUserPosition').value = '';
+            document.getElementById('adminUserPassRequired').textContent = '*';
+            document.getElementById('adminUserPassword').required = true;
+            document.getElementById('adminUserPassword').value = '';
+        }
+
+        function editAdminUser(id) {
+            var user = adminUsers.find(function(u) { return u.id === id; });
+            if (!user) return;
+            document.getElementById('adminUserModal').classList.add('show');
+            document.getElementById('adminUserModalTitle').innerHTML = '<i class="fas fa-edit"></i> Редактировать пользователя';
+            document.getElementById('adminUserEditId').value = id;
+            document.getElementById('adminUserUsername').value = user.username || '';
+            document.getElementById('adminUserDisplayName').value = user.display_name || '';
+            document.getElementById('adminUserPosition').value = user.position || '';
+            document.getElementById('adminUserRole').value = user.role || 'Наблюдатель';
+            document.getElementById('adminUserPassRequired').textContent = '(оставьте пустым, чтобы не менять)';
+            document.getElementById('adminUserPassword').required = false;
+            document.getElementById('adminUserPassword').value = '';
+        }
+
+        function closeAdminUserModal() {
+            document.getElementById('adminUserModal').classList.remove('show');
+        }
+
+        function toggleAdminPassword() {
+            var input = document.getElementById('adminUserPassword');
+            var icon = document.getElementById('adminPasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function saveAdminUser(e) {
+            e.preventDefault();
+            var id = document.getElementById('adminUserEditId').value;
+            var username = document.getElementById('adminUserUsername').value.trim();
+            var password = document.getElementById('adminUserPassword').value.trim();
+            var display_name = document.getElementById('adminUserDisplayName').value.trim();
+            var position = document.getElementById('adminUserPosition').value.trim();
+            var role = document.getElementById('adminUserRole').value;
+
+            if (!username) { showToast('Введите логин', 'error'); return; }
+            if (!id && !password) { showToast('Введите пароль', 'error'); return; }
+
+            var data = { username: username, display_name: display_name, position: position, role: role };
+            if (password) data.password = password;
+
+            var url = id ? '/api/users/' + id : '/api/users';
+            var method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(function(res) { return res.json(); })
+              .then(function(result) {
+                if (result && result.success) {
+                    showToast(id ? '✅ Пользователь обновлён' : '✅ Пользователь создан', 'success');
+                    closeAdminUserModal();
+                    loadAdminUsers();
+                } else {
+                    showToast('❌ Ошибка: ' + (result?.error || 'неизвестная'), 'error');
+                }
+            }).catch(function(err) {
+                showToast('❌ Ошибка соединения', 'error');
+            });
+        }
+
+        function deleteAdminUser(id) {
+            if (!confirm('Удалить пользователя?')) return;
+            apiDelete('/api/users/' + id).then(function(result) {
+                if (result && result.success) {
+                    showToast('🗑 Пользователь удалён', 'success');
+                    loadAdminUsers();
+                } else {
+                    showToast('❌ Ошибка удаления', 'error');
+                }
+            });
+        }
+
+        // ======================== ТРАНСПОРТ =========================
+
+        function loadAdminVehicles() {
+            apiGet('/api/vehicles')
+                .then(function(data) {
+                    if (data) {
+                        adminVehicles = data;
+                        adminFilteredVehicles = data.slice();
+                        renderAdminVehicles();
+                    }
+                });
+        }
+
+        function renderAdminVehicles() {
+            var tbody = document.getElementById('adminVehiclesBody');
+            if (!tbody) return;
+            var items = adminFilteredVehicles;
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="admin-empty"><i class="fas fa-truck"></i><p>Нет транспорта</p></div></td></tr>';
+                return;
+            }
+            var statusLabels = {
+                в_работе: 'В работе',
+                ожидание: 'Ожидание',
+                ремонт: 'Ремонт',
+                в_гараже: 'В гараже'
+            };
+            tbody.innerHTML = items.map(function(v) {
+                return '<tr>' +
+                    '<td><strong>#' + v.id + '</strong></td>' +
+                    '<td>' + (v.name || '—') + '</td>' +
+                    '<td>' + (v.number || '—') + '</td>' +
+                    '<td>' + (v.driver || '—') + '</td>' +
+                    '<td><span class="status-badge ' + (v.status || 'в_гараже') + '"><span class="dot"></span>' + (statusLabels[v.status] || v.status || 'В гараже') + '</span></td>' +
+                    '<td><div class="admin-actions">' +
+                    '<button class="btn-admin-edit" onclick="editAdminVehicle(' + v.id + ')"><i class="fas fa-edit"></i></button>' +
+                    '<button class="btn-admin-delete" onclick="deleteAdminVehicle(' + v.id + ')"><i class="fas fa-trash"></i></button>' +
+                    '</div></td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function filterAdminVehicles() {
+            var search = document.getElementById('adminVehicleSearch').value.toLowerCase();
+            var statusFilter = document.getElementById('adminVehicleStatusFilter').value;
+            adminFilteredVehicles = adminVehicles.filter(function(v) {
+                var matchStatus = statusFilter === 'all' || v.status === statusFilter;
+                var matchSearch = (v.name || '').toLowerCase().includes(search) || 
+                                  (v.number || '').toLowerCase().includes(search) ||
+                                  (v.driver || '').toLowerCase().includes(search) ||
+                                  String(v.id).includes(search);
+                return matchStatus && matchSearch;
+            });
+            renderAdminVehicles();
+        }
+
+        function openAdminAddVehicle() {
+            document.getElementById('adminVehicleModal').classList.add('show');
+            document.getElementById('adminVehicleModalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Добавить транспорт';
+            document.getElementById('adminVehicleForm').reset();
+            document.getElementById('adminVehicleEditId').value = '';
+            document.getElementById('adminVehicleId').value = '';
+            loadAdminDriverSelects();
+        }
+
+        function editAdminVehicle(id) {
+            var vehicle = adminVehicles.find(function(v) { return v.id === id; });
+            if (!vehicle) return;
+            document.getElementById('adminVehicleModal').classList.add('show');
+            document.getElementById('adminVehicleModalTitle').innerHTML = '<i class="fas fa-edit"></i> Редактировать транспорт';
+            document.getElementById('adminVehicleEditId').value = id;
+            document.getElementById('adminVehicleId').value = vehicle.id;
+            document.getElementById('adminVehicleName').value = vehicle.name || '';
+            document.getElementById('adminVehicleNumber').value = vehicle.number || '';
+            document.getElementById('adminVehicleStatus').value = vehicle.status || 'в_гараже';
+            document.getElementById('adminVehicleNotes').value = vehicle.notes || '';
+            loadAdminDriverSelects();
+            setTimeout(function() {
+                document.getElementById('adminVehicleDriver').value = vehicle.driver_id || '';
+            }, 100);
+        }
+
+        function closeAdminVehicleModal() {
+            document.getElementById('adminVehicleModal').classList.remove('show');
+        }
+
+        function saveAdminVehicle(e) {
+            e.preventDefault();
+            var id = document.getElementById('adminVehicleEditId').value;
+            var newId = document.getElementById('adminVehicleId').value.trim();
+            var name = document.getElementById('adminVehicleName').value.trim();
+            var number = document.getElementById('adminVehicleNumber').value.trim();
+            var driver_id = document.getElementById('adminVehicleDriver').value;
+            var status = document.getElementById('adminVehicleStatus').value;
+            var notes = document.getElementById('adminVehicleNotes').value.trim();
+            if (!name) { showToast('Введите название', 'error'); return; }
+
+            var data = {
+                name: name,
+                number: number || '',
+                driver_id: driver_id || null,
+                status: status || 'в_гараже',
+                notes: notes || ''
+            };
+            if (newId !== '' && !isNaN(parseInt(newId))) {
+                data.id = parseInt(newId);
+            }
+
+            var url = id ? '/api/vehicles/' + id + '/update' : '/api/vehicles';
+            apiPost(url, data).then(function(result) {
+                if (result && result.success) {
+                    showToast(id ? '✅ Транспорт обновлён' : '✅ Транспорт добавлен', 'success');
+                    closeAdminVehicleModal();
+                    loadAdminVehicles();
+                } else {
+                    showToast('❌ Ошибка: ' + (result?.error || 'неизвестная'), 'error');
+                }
+            });
+        }
+
+        function deleteAdminVehicle(id) {
+            if (!confirm('Удалить транспорт #' + id + '?')) return;
+            apiDelete('/api/vehicles/' + id).then(function(result) {
+                if (result && result.success) {
+                    showToast('🗑 Транспорт удалён', 'success');
+                    loadAdminVehicles();
+                }
+            });
+        }
+
+        // ======================== ВОДИТЕЛИ =========================
+
+        function loadAdminDrivers() {
+            apiGet('/api/drivers')
+                .then(function(data) {
+                    if (data) {
+                        adminDrivers = data;
+                        adminFilteredDrivers = data.slice();
+                        renderAdminDrivers();
+                    }
+                });
+        }
+
+        function renderAdminDrivers() {
+            var tbody = document.getElementById('adminDriversBody');
+            if (!tbody) return;
+            var items = adminFilteredDrivers;
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4"><div class="admin-empty"><i class="fas fa-user-tie"></i><p>Нет водителей</p></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = items.map(function(d) {
+                return '<tr>' +
+                    '<td><strong>#' + d.id + '</strong></td>' +
+                    '<td>' + d.name + '</td>' +
+                    '<td>' + (d.phone || '—') + '</td>' +
+                    '<td><div class="admin-actions">' +
+                    '<button class="btn-admin-edit" onclick="editAdminDriver(' + d.id + ')"><i class="fas fa-edit"></i></button>' +
+                    '<button class="btn-admin-delete" onclick="deleteAdminDriver(' + d.id + ')"><i class="fas fa-trash"></i></button>' +
+                    '</div></td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function filterAdminDrivers() {
+            var search = document.getElementById('adminDriverSearch').value.toLowerCase();
+            adminFilteredDrivers = adminDrivers.filter(function(d) {
+                return d.name.toLowerCase().includes(search) || 
+                       (d.phone || '').includes(search) ||
+                       String(d.id).includes(search);
+            });
+            renderAdminDrivers();
+        }
+
+        function openAdminAddDriver() {
+            document.getElementById('adminDriverModal').classList.add('show');
+            document.getElementById('adminDriverModalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Добавить водителя';
+            document.getElementById('adminDriverForm').reset();
+            document.getElementById('adminDriverEditId').value = '';
+            document.getElementById('adminDriverId').value = '';
+        }
+
+        function editAdminDriver(id) {
+            var driver = adminDrivers.find(function(d) { return d.id === id; });
+            if (!driver) return;
+            document.getElementById('adminDriverModal').classList.add('show');
+            document.getElementById('adminDriverModalTitle').innerHTML = '<i class="fas fa-edit"></i> Редактировать водителя';
+            document.getElementById('adminDriverEditId').value = id;
+            document.getElementById('adminDriverId').value = driver.id;
+            document.getElementById('adminDriverName').value = driver.name || '';
+            document.getElementById('adminDriverPhone').value = driver.phone || '';
+        }
+
+        function closeAdminDriverModal() {
+            document.getElementById('adminDriverModal').classList.remove('show');
+        }
+
+        function saveAdminDriver(e) {
+            e.preventDefault();
+            var id = document.getElementById('adminDriverEditId').value;
+            var newId = document.getElementById('adminDriverId').value.trim();
+            var name = document.getElementById('adminDriverName').value.trim();
+            var phone = document.getElementById('adminDriverPhone').value.trim();
+            if (!name) { showToast('Введите имя', 'error'); return; }
+
+            var data = { name: name, phone: phone || '' };
+            if (newId !== '' && !isNaN(parseInt(newId))) {
+                data.id = parseInt(newId);
+            }
+
+            var url = id ? '/api/drivers/' + id : '/api/drivers';
+            var method = id ? 'PUT' : 'POST';
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(function(res) { return res.json(); })
+              .then(function(result) {
+                if (result && result.success) {
+                    showToast(id ? '✅ Водитель обновлён' : '✅ Водитель добавлен', 'success');
+                    closeAdminDriverModal();
+                    loadAdminDrivers();
+                    loadAdminVehicles();
+                } else {
+                    showToast('❌ Ошибка: ' + (result?.error || 'неизвестная'), 'error');
+                }
+            });
+        }
+
+        function deleteAdminDriver(id) {
+            if (!confirm('Удалить водителя #' + id + '?')) return;
+            fetch('/api/drivers/' + id, { method: 'DELETE' })
+                .then(function(res) { return res.json(); })
+                .then(function(result) {
+                    if (result && result.success) {
+                        showToast('🗑 Водитель удалён', 'success');
+                        loadAdminDrivers();
+                        loadAdminVehicles();
+                    }
+                });
+        }
+
+        function loadAdminDriverSelects() {
+            var select = document.getElementById('adminVehicleDriver');
+            if (!select) return;
+            var currentVal = select.value;
+            select.innerHTML = '<option value="">Не назначен</option>';
+            adminDrivers.forEach(function(d) {
+                select.innerHTML += '<option value="' + d.id + '">' + d.name + ' (#' + d.id + ')</option>';
+            });
+            if (currentVal) select.value = currentVal;
+        }
+
+        // ======================== МОДУЛИ =========================
+
+        function loadModulesTab() {
+            apiGet('/api/settings')
+                .then(function(data) {
+                    var container = document.getElementById('modulesContainer');
+                    if (!container) return;
+                    if (!data) {
+                        container.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:20px;">Не удалось загрузить настройки модулей</div>';
+                        return;
+                    }
+                    var moduleKeys = {
+                        'module_chat_enabled': { name: 'Мессенджер', desc: 'Внутренний чат для общения сотрудников' },
+                        'module_requests_enabled': { name: 'Заявки', desc: 'Система создания и обработки заявок' },
+                        'module_reports_enabled': { name: 'Отчёты', desc: 'Аналитика и генерация отчётов' }
+                    };
+                    var settingsMap = {};
+                    data.forEach(function(item) {
+                        settingsMap[item.key] = item.value;
+                    });
+                    var html = '';
+                    for (var key in moduleKeys) {
+                        var enabled = settingsMap[key] === '1';
+                        var info = moduleKeys[key];
+                        html += '<div class="module-item" data-key="' + key + '">' +
+                            '<div class="module-info">' +
+                            '<div class="module-name">' + info.name + '</div>' +
+                            '<div class="module-desc">' + info.desc + '</div>' +
+                            '</div>' +
+                            '<div class="module-toggle ' + (enabled ? 'active' : '') + '" onclick="toggleModule(\'' + key + '\', this)">' +
+                            '<div class="toggle-knob"></div>' +
+                            '</div>' +
+                            '</div>';
+                    }
+                    container.innerHTML = html;
+                });
+        }
+
+        function toggleModule(key, toggleEl) {
+            var isActive = toggleEl.classList.contains('active');
+            var newValue = isActive ? '0' : '1';
+            apiPost('/api/settings', { key: key, value: newValue })
+                .then(function(result) {
+                    if (result && result.success) {
+                        toggleEl.classList.toggle('active');
+                        showToast('✅ Модуль ' + (newValue === '1' ? 'включён' : 'отключён'), 'success');
+                    } else {
+                        showToast('❌ Ошибка сохранения', 'error');
+                    }
+                });
+        }
+
+        // ======================== АКТИВНОСТЬ =========================
+
+        function loadActivity() {
+            var user = document.getElementById('activityUserFilter').value;
+            var action = document.getElementById('activityActionFilter').value;
+            var dateFrom = document.getElementById('activityDateFrom').value;
+            var dateTo = document.getElementById('activityDateTo').value;
+
+            var params = new URLSearchParams();
+            if (user && user !== 'all') params.append('user_id', user);
+            if (action && action !== 'all') params.append('action', action);
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+            params.append('limit', '500');
+
+            apiGet('/api/activity?' + params.toString())
+                .then(function(data) {
+                    if (!data) {
+                        document.getElementById('activityBody').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#ff4757;">Ошибка загрузки данных</td></tr>';
+                        return;
+                    }
+                    renderActivityStats(data.stats || {});
+                    renderActivity(data.logs || []);
+                    if (!activityLoaded && data.users && data.users.length) {
+                        var select = document.getElementById('activityUserFilter');
+                        var currentVal = select.value;
+                        select.innerHTML = '<option value="all">Все пользователи</option>';
+                        data.users.forEach(function(u) {
+                            if (u.id) {
+                                select.innerHTML += '<option value="' + u.id + '">' + (u.name || 'Пользователь') + '</option>';
+                            }
+                        });
+                        select.value = currentVal || 'all';
+                        activityLoaded = true;
+                    }
+                });
+        }
+
+        function renderActivityStats(stats) {
+            var container = document.getElementById('activityStats');
+            if (!container) return;
+            container.innerHTML = '' +
+                '<div class="activity-stat">' +
+                '<div class="label">Сегодня действий</div>' +
+                '<div class="value accent">' + (stats.today || 0) + '</div>' +
+                '</div>' +
+                '<div class="activity-stat">' +
+                '<div class="label">Активных за 7 дней</div>' +
+                '<div class="value">' + (stats.unique_users_7d || 0) + '</div>' +
+                '</div>' +
+                '<div class="activity-stat">' +
+                '<div class="label">Всего записей</div>' +
+                '<div class="value">' + (stats.total || 0) + '</div>' +
+                '</div>' +
+                '<div class="activity-stat">' +
+                '<div class="label">Топ за 7 дней</div>' +
+                '<div class="value small" title="' + (stats.top_count || 0) + ' действий">' + (stats.top_user || '—') + '</div>' +
+                '</div>';
+        }
+
+        function getActionClass(action) {
+            if (action === 'login') return 'login';
+            if (action === 'logout') return 'logout';
+            if (action && action.indexOf('create') === 0) return 'create';
+            if (action && action.indexOf('edit') === 0) return 'edit';
+            if (action && action.indexOf('delete') === 0) return 'delete';
+            if (action && action.indexOf('view') === 0) return 'view';
+            return 'other';
+        }
+
+        function getActionLabel(action) {
+            var map = {
+                'login': 'Вход', 'logout': 'Выход',
+                'view_page': 'Просмотр страницы', 'view_incident': 'Просмотр инцидента',
+                'view_note': 'Просмотр заметки',
+                'create_incident': 'Создание инцидента', 'edit_incident': 'Редактирование инцидента',
+                'delete_incident': 'Удаление инцидента', 'close_incident': 'Закрытие инцидента',
+                'create_note': 'Создание заметки', 'edit_note': 'Редактирование заметки', 'delete_note': 'Удаление заметки',
+                'pin_note': 'Закрепление заметки',
+                'create_vehicle': 'Создание транспорта', 'edit_vehicle': 'Редактирование транспорта', 'delete_vehicle': 'Удаление транспорта',
+                'create_driver': 'Создание водителя', 'edit_driver': 'Редактирование водителя', 'delete_driver': 'Удаление водителя',
+                'start_trip': 'Запуск поездки',
+                'create_user': 'Создание пользователя', 'edit_user': 'Редактирование пользователя', 'delete_user': 'Удаление пользователя',
+                'create_request': 'Создание заявки', 'edit_request': 'Редактирование заявки', 'delete_request': 'Удаление заявки',
+                'send_message': 'Отправка сообщения',
+                'create_chat': 'Создание чата', 'delete_chat': 'Удаление чата',
+                'change_password': 'Смена пароля',
+                'toggle_module': 'Изменение модуля',
+                'change_setting': 'Изменение настроек'
+            };
+            return map[action] || action || '—';
+        }
+
+        function renderActivity(logs) {
+            var tbody = document.getElementById('activityBody');
+            if (!tbody) return;
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="admin-empty"><i class="fas fa-history"></i><p>Нет записей</p></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = logs.map(function(log) {
+                var dt = log.created_at || '';
+                try {
+                    var d = new Date(dt);
+                    if (!isNaN(d.getTime())) {
+                        dt = d.toLocaleString('ru-RU', {
+                            day: '2-digit', month: '2-digit', year: 'numeric',
+                            hour: '2-digit', minute: '2-digit', second: '2-digit'
+                        });
+                    }
+                } catch (e) {}
+                var actionClass = getActionClass(log.action);
+                var actionLabel = getActionLabel(log.action);
+                return '<tr>' +
+                    '<td style="white-space:nowrap;font-size:12px;">' + dt + '</td>' +
+                    '<td><strong>' + (log.username || '—') + '</strong></td>' +
+                    '<td><span class="action-badge ' + actionClass + '">' + actionLabel + '</span></td>' +
+                    '<td style="font-size:12px;color:var(--text-secondary);">' + (log.details || '—') + '</td>' +
+                    '<td style="font-size:12px;color:var(--text-muted);">' + (log.ip_address || '—') + '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function exportActivity() {
+            window.location.href = '/api/activity/export-excel';
+        }
+
+        // ======================== НАСТРОЙКИ ФОНА =========================
+
+        function loadLoginBackground() {
+            apiGet('/api/settings')
+                .then(function(data) {
+                    if (data) {
+                        var bgSetting = data.find(function(s) { return s.key === 'login_background'; });
+                        var url = bgSetting ? bgSetting.value : '';
+                        document.getElementById('loginBackgroundUrl').value = url || '';
+                        updatePreview(url);
+                    }
+                });
+        }
+
+        function updatePreview(url) {
+            var img = document.getElementById('loginBgPreviewImg');
+            var placeholder = document.getElementById('loginBgPlaceholder');
+            if (url && url.trim() !== '') {
+                img.src = url;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                placeholder.style.display = 'block';
+            }
+        }
+
+        function saveLoginBackground() {
+            var url = document.getElementById('loginBackgroundUrl').value.trim();
+            if (!url) {
+                showToast('Введите URL изображения', 'error');
+                return;
+            }
+            var img = new Image();
+            img.onload = function() {
+                apiPost('/api/settings', { key: 'login_background', value: url })
+                    .then(function(result) {
+                        if (result && result.success) {
+                            showToast('✅ Фон сохранён', 'success');
+                            updatePreview(url);
+                        } else {
+                            showToast('❌ Ошибка сохранения: ' + (result?.error || 'неизвестная'), 'error');
+                        }
+                    });
+            };
+            img.onerror = function() {
+                showToast('❌ Не удалось загрузить изображение по указанному URL', 'error');
+            };
+            img.src = url;
+        }
+
+        function resetLoginBackground() {
+            if (!confirm('Сбросить фон на стандартный?')) return;
+            apiPost('/api/settings', { key: 'login_background', value: '' })
+                .then(function(result) {
+                    if (result && result.success) {
+                        showToast('✅ Фон сброшен', 'success');
+                        document.getElementById('loginBackgroundUrl').value = '';
+                        updatePreview('');
+                    } else {
+                        showToast('❌ Ошибка сброса', 'error');
+                    }
+                });
+        }
+
+        // ======================== ИНИЦИАЛИЗАЦИЯ =========================
+
+        fetch('/api/auth/me')
+            .then(function(res) { return res.json(); })
+            .then(function(user) {
+                if (user && !user.error) {
+                    document.getElementById('adminUserDisplay').textContent = user.display_name || user.username;
+                } else {
+                    window.location.href = '/login';
+                }
+            })
+            .catch(function() {
+                window.location.href = '/login';
+            });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdminUsers();
+            loadAdminVehicles();
+            loadAdminDrivers();
+            loadModulesTab();
+            loadLoginBackground();
+        });
+    </script>
+</body>
+</html>

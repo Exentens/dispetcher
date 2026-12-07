@@ -1,0 +1,1004 @@
+<div class="chat-page">
+    <div class="page-header">
+        <h1><i class="fas fa-comments"></i> Мессенджер</h1>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn-primary" id="createChatBtn">
+                <i class="fas fa-plus"></i> Новый чат
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <!-- Список чатов -->
+        <div class="chat-list" id="chatList"></div>
+        <!-- Окно чата -->
+        <div class="chat-window" id="chatWindow">
+            <!-- Шапка чата (расширена: добавлен аватар и кнопка редактирования) -->
+            <div id="chatHeader" style="display:none;padding:10px 20px;border-bottom:1px solid var(--border-color);background:var(--bg-secondary);">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <button id="chatBackBtn" class="chat-back-btn" style="display:none;background:none;border:none;color:#7a8aa0;font-size:18px;cursor:pointer;padding:4px 8px;">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <!-- Аватар чата -->
+                        <div id="chatHeaderAvatar" style="width:36px;height:36px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:16px;color:white;flex-shrink:0;overflow:hidden;">
+                            <img id="chatHeaderAvatarImg" style="width:100%;height:100%;object-fit:cover;display:none;">
+                            <span id="chatHeaderAvatarText">Ч</span>
+                        </div>
+                        <div id="chatHeaderInfo" style="display:flex;flex-direction:column;">
+                            <span id="chatPartnerName" style="font-weight:600;font-size:16px;"></span>
+                            <span id="chatPartnerStatus" style="font-size:12px;color:#7a8aa0;"></span>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <!-- Кнопка редактирования чата (для групповых) -->
+                        <button id="chatEditBtn" class="chat-header-btn" title="Редактировать чат" style="display:none;">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button id="chatSearchBtn" class="chat-header-btn" title="Поиск"><i class="fas fa-search"></i></button>
+                        <button id="chatMenuBtn" class="chat-header-btn" title="Действия"><i class="fas fa-ellipsis-v"></i></button>
+                    </div>
+                </div>
+                <div id="chatMenuDropdown" style="display:none;position:absolute;right:20px;top:50px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:6px 0;min-width:180px;z-index:100;box-shadow:var(--shadow);">
+                    <button class="dropdown-item" onclick="togglePinChat()"><i class="fas fa-thumbtack"></i> <span id="pinChatLabel">Закрепить чат</span></button>
+                    <button class="dropdown-item" onclick="showAttachments()"><i class="fas fa-paperclip"></i> Показать вложения</button>
+                    <button class="dropdown-item" onclick="clearChatHistory()"><i class="fas fa-eraser"></i> Очистить историю</button>
+                </div>
+            </div>
+
+            <!-- Контейнер сообщений (вместо chat-placeholder) -->
+            <div class="chat-messages" id="chatMessagesContainer"></div>
+
+            <!-- Кнопка прокрутки вниз -->
+            <button id="scrollDownBtn" class="scroll-down-btn" style="display:none;position:absolute;bottom:80px;right:20px;width:40px;height:40px;border-radius:50%;background:var(--accent-gradient);color:white;border:none;font-size:18px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.3);z-index:100;">
+                <i class="fas fa-arrow-down"></i>
+            </button>
+
+            <!-- Поле ввода -->
+            <div id="chatInputArea" class="chat-input-area">
+                <input type="text" id="chatMessageInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
+                <label for="fileInput" class="file-label" title="Прикрепить изображение">
+                    <i class="fas fa-image"></i>
+                </label>
+                <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="onFileSelected(this)">
+                <button onclick="sendMessage()">Отправить</button>
+            </div>
+
+            <!-- Превью файла -->
+            <div id="filePreviewContainer" style="display:none; padding: 6px 20px; background: var(--bg-secondary); border-top: 1px solid var(--border-color);">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <img id="filePreviewImg" style="max-height:50px;max-width:80px;border-radius:4px;border:1px solid var(--border-color);">
+                    <span id="filePreviewName" style="font-size:12px;color:#7a8aa0;"></span>
+                    <button onclick="clearFilePreview()" style="background:none;border:none;color:#ff4757;cursor:pointer;font-size:16px;">✕</button>
+                </div>
+            </div>
+
+            <!-- Массовые действия -->
+            <div id="bulkActions" style="display:none;gap:8px;padding:6px 16px;background:rgba(74,138,223,0.1);border-radius:6px;align-items:center;">
+                <span id="selectedCount" style="font-size:12px;color:#7a8aa0;"></span>
+                <button onclick="bulkDelete()" title="Удалить"><i class="fas fa-trash"></i></button>
+                <button onclick="bulkImportant()" title="Важное"><i class="fas fa-star"></i></button>
+                <button onclick="bulkForward()" title="Переслать"><i class="fas fa-share"></i></button>
+                <button onclick="toggleSelectMode()" title="Отменить выбор"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка создания чата -->
+<div class="modal-overlay" id="createChatModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-plus-circle"></i> Новый чат</h2>
+            <button class="modal-close" id="closeChatModalBtn">✕</button>
+        </div>
+        <form id="createChatForm">
+            <div class="form-group">
+                <label>Название чата (для группового)</label>
+                <input type="text" id="chatName" placeholder="Оставьте пустым для личного чата">
+            </div>
+            <div class="form-group">
+                <label>Участники</label>
+                <input type="text" id="chatMemberSearch" class="search-input" placeholder="🔍 Поиск участников..." style="margin-bottom:6px;">
+                <select id="chatMembers" multiple style="height:150px;"></select>
+                <div style="font-size:11px;color:#7a8aa0;margin-top:4px;">Удерживайте Ctrl для выбора нескольких</div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelChatBtn">Отмена</button>
+                <button type="submit" class="btn-submit">Создать / Открыть</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка редактирования чата (группового) -->
+<div class="modal-overlay" id="editChatModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-edit"></i> Редактировать чат</h2>
+            <button class="modal-close" onclick="closeEditChatModal()">✕</button>
+        </div>
+        <form id="editChatForm" onsubmit="saveChatEdit(event)">
+            <input type="hidden" id="editChatId">
+            <div class="form-group">
+                <label>Название чата</label>
+                <input type="text" id="editChatName" placeholder="Введите название">
+            </div>
+            <div class="form-group">
+                <label>Иконка чата</label>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div id="editChatAvatarPreview" style="width:64px;height:64px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;overflow:hidden;flex-shrink:0;">
+                        <img id="editChatAvatarImg" style="width:100%;height:100%;object-fit:cover;display:none;">
+                        <span id="editChatAvatarText">Ч</span>
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="document.getElementById('editChatAvatarInput').click()">Выбрать</button>
+                    <input type="file" id="editChatAvatarInput" accept="image/*" style="display:none;" onchange="previewChatAvatar(this)">
+                    <button type="button" class="btn-secondary" onclick="removeChatAvatar()">Удалить</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeEditChatModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка редактирования сообщения -->
+<div class="modal-overlay" id="editMessageModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-edit"></i> Редактировать сообщение</h2>
+            <button class="modal-close" onclick="closeEditMessageModal()">✕</button>
+        </div>
+        <form id="editMessageForm" onsubmit="saveMessageEdit(event)">
+            <input type="hidden" id="editMessageId">
+            <div class="form-group">
+                <label>Текст сообщения</label>
+                <textarea id="editMessageText" rows="4" style="width:100%;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeEditMessageModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка пересылки с комментарием -->
+<div class="modal-overlay" id="forwardModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-share"></i> Переслать в чат</h2>
+            <button class="modal-close" onclick="closeForwardModal()">✕</button>
+        </div>
+        <div class="form-group">
+            <label>Комментарий (необязательно)</label>
+            <input type="text" id="forwardComment" placeholder="Введите комментарий...">
+        </div>
+        <div id="forwardChatList" style="max-height:300px;overflow-y:auto;"></div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeForwardModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка вложений -->
+<div class="modal-overlay" id="attachmentsModal">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <h2><i class="fas fa-images"></i> Вложения</h2>
+            <button class="modal-close" onclick="closeAttachmentsModal()">✕</button>
+        </div>
+        <div id="attachmentsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:500px;overflow-y:auto;padding:4px;"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeAttachmentsModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка поиска -->
+<div class="modal-overlay" id="searchModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-search"></i> Поиск по чату</h2>
+            <button class="modal-close" onclick="closeSearchModal()">✕</button>
+        </div>
+        <div class="form-group">
+            <input type="text" id="searchInput" class="search-input" placeholder="Введите текст для поиска..." style="width:100%;padding:6px 10px;" oninput="searchMessages(this.value)">
+        </div>
+        <div id="searchResults" style="max-height:300px;overflow-y:auto;margin-top:8px;"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeSearchModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Галерея изображений -->
+<div class="modal-overlay" id="imageGallery" style="display:none; background:rgba(0,0,0,0.9);">
+    <div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+        <button onclick="closeGallery()" style="position:absolute;top:20px;right:30px;background:none;border:none;color:white;font-size:30px;cursor:pointer;">✕</button>
+        <button onclick="prevImage()" style="position:absolute;left:20px;top:50%;transform:translateY(-50%);background:none;border:none;color:white;font-size:40px;cursor:pointer;">‹</button>
+        <img id="galleryImage" style="max-width:90%;max-height:90%;border-radius:8px;">
+        <button onclick="nextImage()" style="position:absolute;right:20px;top:50%;transform:translateY(-50%);background:none;border:none;color:white;font-size:40px;cursor:pointer;">›</button>
+        <div id="galleryCounter" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);color:white;font-size:16px;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:20px;"></div>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    display: flex;
+    height: calc(100vh - 200px);
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+.chat-list {
+    width: 300px;
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    padding: 8px;
+    flex-shrink: 0;
+}
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 2px;
+    position: relative;
+}
+.chat-item:hover {
+    background: rgba(255,255,255,0.05);
+}
+.chat-item.active {
+    background: rgba(74,138,223,0.12);
+    border-left: 3px solid #4a8adf;
+}
+.chat-item .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: white;
+}
+.chat-item .chat-avatar.pinned {
+    border: 2px solid #f7b731;
+}
+.chat-item .chat-info {
+    flex: 1;
+    min-width: 0;
+}
+.chat-item .chat-name {
+    font-weight: 600;
+    font-size: 13px;
+}
+.chat-item .chat-last {
+    font-size: 11px;
+    color: #7a8aa0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.chat-item .chat-delete {
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: none;
+    border: none;
+    color: #ff4757;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.chat-item:hover .chat-delete {
+    opacity: 1;
+}
+.chat-item .chat-delete:hover {
+    background: rgba(255,71,87,0.2);
+}
+.chat-item .chat-pin-indicator {
+    position: absolute;
+    top: 2px;
+    right: 30px;
+    font-size: 12px;
+    color: #f7b731;
+}
+.chat-window {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    position: relative;
+}
+.chat-placeholder {
+    flex:1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #7a8aa0;
+}
+.chat-messages {
+    flex:1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+}
+.chat-input-area {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 10px;
+    background: var(--bg-secondary);
+    align-items: center;
+}
+.chat-input-area input[type="text"] {
+    flex:1;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+.chat-input-area input[type="text"]:focus {
+    border-color: #4a8adf;
+    outline: none;
+}
+.chat-input-area .file-label {
+    cursor: pointer;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    color: #7a8aa0;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.chat-input-area .file-label:hover {
+    background: rgba(255,255,255,0.1);
+}
+.chat-input-area button {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent-gradient);
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+.chat-input-area button:hover {
+    opacity: 0.85;
+}
+#fileInput {
+    display: none;
+}
+
+/* Шапка чата */
+#chatHeader {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    position: relative;
+    flex-shrink: 0;
+}
+#chatPartnerName {
+    font-weight: 600;
+    font-size: 16px;
+}
+#chatPartnerStatus {
+    font-size: 12px;
+    color: #7a8aa0;
+}
+.chat-header-btn {
+    background: none;
+    border: none;
+    color: #7a8aa0;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+.chat-header-btn:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+}
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    width: 100%;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.dropdown-item:hover {
+    background: rgba(255,255,255,0.05);
+}
+.dropdown-item i {
+    width: 18px;
+    text-align: center;
+}
+
+/* НОВЫЙ СТИЛЬ СООБЩЕНИЙ */
+.message-item {
+    display: flex;
+    margin-bottom: 8px;
+    max-width: 70%;
+    width: 100%;
+    position: relative;
+}
+.message-item.me {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+.message-item.other {
+    align-self: flex-start;
+}
+
+/* Аватарка только у чужих сообщений */
+.message-item .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: white;
+    margin-right: 8px;
+    margin-top: 16px;
+}
+.message-item.me .msg-avatar {
+    display: none;
+}
+
+/* Контейнер сообщения — теперь относительное позиционирование для облачка */
+.message-item .msg-container {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-width: 40px;
+    position: relative;
+}
+
+/* Пузырь сообщения — уменьшенный padding */
+.message-item .msg-bubble {
+    padding: 6px 10px;
+    border-radius: 12px;
+    word-wrap: break-word;
+    line-height: 1.4;
+    font-size: 14px;
+    position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* Свои сообщения — синий фон, закругление справа меньше */
+.message-item.me .msg-bubble {
+    background: #4a8adf;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+/* Чужие сообщения — тёмный фон, закругление слева меньше */
+.message-item.other .msg-bubble {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom-left-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+
+/* Имя автора (в групповых) */
+.message-item .msg-author {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a8adf;
+    margin-bottom: 2px;
+    margin-left: 4px;
+}
+.message-item.me .msg-author {
+    display: none;
+}
+
+/* Время под сообщением */
+.message-item .msg-time {
+    font-size: 10px;
+    color: #7a8aa0;
+    margin-top: 2px;
+    padding: 0 4px;
+    align-self: flex-end;
+}
+.message-item.me .msg-time {
+    color: rgba(255,255,255,0.6);
+}
+
+/* Изображения внутри сообщения — обводка 2px, фон прозрачный */
+.message-item .msg-image {
+    margin-top: 4px;
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent;
+    display: block;
+}
+
+/* Облачко с действиями — привязано к правому краю контейнера */
+.message-item .msg-actions-cloud {
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2px 6px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    transform: translateY(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    z-index: 30;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+}
+body.theme-dark .message-item .msg-actions-cloud {
+    background: rgba(20, 30, 50, 0.85);
+    border-color: rgba(255,255,255,0.08);
+}
+body.theme-light .message-item .msg-actions-cloud {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(0,0,0,0.1);
+    backdrop-filter: blur(8px);
+}
+.message-item:hover .msg-actions-cloud {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+/* Для отправителя (me) облачко тоже справа, но мы смещаем левее */
+.message-item.me .msg-actions-cloud {
+    right: auto;
+    left: -6px;
+}
+/* Для левой стороны (other) — привязываем к правому краю */
+.message-item.other .msg-actions-cloud {
+    right: -6px;
+    left: auto;
+}
+/* Если сообщение последнее в списке — поднимаем выше */
+.message-item:last-child .msg-actions-cloud {
+    top: -16px;
+}
+.message-item .msg-actions-cloud button {
+    background: none;
+    border: none;
+    color: #7a8aa0;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.message-item .msg-actions-cloud button:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+}
+.message-item .msg-actions-cloud button.edit-btn {
+    color: #f7b731;
+}
+.message-item .msg-actions-cloud button.edit-btn:hover {
+    color: #ffc107;
+}
+.message-item .msg-actions-cloud button.more-btn {
+    color: #7a8aa0;
+}
+.message-item .msg-actions-cloud button.more-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Выпадающее меню для "Ещё" */
+.msg-dropdown {
+    position: fixed !important;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 4px 0;
+    min-width: 150px;
+    z-index: 50;
+    box-shadow: var(--shadow);
+    display: none;
+}
+.msg-dropdown.show {
+    display: block;
+}
+.msg-dropdown .dropdown-item {
+    padding: 6px 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.msg-dropdown .dropdown-item:hover {
+    background: rgba(255,255,255,0.05);
+}
+.msg-dropdown .dropdown-item i {
+    width: 16px;
+    text-align: center;
+}
+
+/* Разделитель дат */
+.date-divider {
+    text-align: center;
+    font-size: 11px;
+    color: #7a8aa0;
+    padding: 12px 0 6px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+/* Действия при выделении */
+.msg-select-checkbox {
+    margin-right: 6px;
+    align-self: center;
+}
+#bulkActions {
+    display: none;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(74,138,223,0.1);
+    border-radius: 6px;
+    align-items: center;
+}
+#bulkActions button {
+    background: none;
+    border: none;
+    color: #7a8aa0;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+#bulkActions button:hover {
+    background: rgba(255,255,255,0.1);
+}
+#selectedCount {
+    font-size: 12px;
+    color: #7a8aa0;
+}
+
+/* Кнопка "Назад" в шапке чата */
+.chat-back-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: #7a8aa0;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+.chat-back-btn:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-primary);
+}
+
+/* Модалка вложений */
+#attachmentsGrid .attachment-item {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s;
+    aspect-ratio: 1 / 1;
+    background: var(--bg-secondary);
+}
+#attachmentsGrid .attachment-item:hover {
+    transform: scale(1.02);
+    border-color: #4a8adf;
+}
+#attachmentsGrid .attachment-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#attachmentsGrid .attachment-item .no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 4px;
+}
+
+/* Результаты поиска */
+.search-result-item {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 13px;
+}
+.search-result-item:hover {
+    background: rgba(74,138,223,0.05);
+}
+.search-result-item .search-result-preview {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* === ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ НОВЫХ ЭЛЕМЕНТОВ === */
+.scroll-down-btn {
+    position: absolute;
+    bottom: 80px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.scroll-down-btn:hover {
+    transform: scale(1.05);
+}
+.chat-item .chat-unread {
+    background: #ff4757;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+#chatHeaderAvatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+#chatHeaderAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+#editChatAvatarPreview {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+#editChatAvatarPreview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+.message-item .msg-forwarded {
+    font-size: 11px;
+    color: #7a8aa0;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.message-item .msg-forwarded i {
+    font-size: 12px;
+}
+.message-item .msg-edited {
+    font-size: 10px;
+    color: #7a8aa0;
+    margin-bottom: 2px;
+}
+
+/* Мобильные стили */
+@media (max-width: 768px) {
+    .chat-container {
+        flex-direction: column;
+        height: calc(100vh - 160px);
+        border-radius: 8px;
+    }
+    .chat-list {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        max-height: 100%;
+        transition: max-height 0.3s ease;
+    }
+    .chat-window {
+        display: none;
+        flex: 1;
+        min-height: 300px;
+    }
+    .chat-container.mobile-chat-open .chat-list {
+        display: none;
+    }
+    .chat-container.mobile-chat-open .chat-window {
+        display: flex;
+    }
+    .chat-back-btn {
+        display: block !important;
+    }
+    .chat-item .chat-delete {
+        opacity: 1;
+    }
+    .chat-messages {
+        padding: 10px 12px;
+    }
+    .chat-input-area {
+        padding: 8px 12px;
+        gap: 6px;
+    }
+    .chat-input-area input[type="text"] {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+    .chat-input-area button {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    .message-item {
+        max-width: 85%;
+    }
+    .message-item .msg-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+    .message-item .msg-bubble {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+    .message-item .msg-actions-cloud {
+        top: -8px;
+        padding: 2px 4px;
+        right: -4px;
+    }
+    .message-item.me .msg-actions-cloud {
+        right: auto;
+        left: -4px;
+    }
+    .message-item .msg-actions-cloud button {
+        font-size: 12px;
+        padding: 1px 3px;
+    }
+    .message-item:last-child .msg-actions-cloud {
+        top: -14px;
+    }
+    #chatHeader {
+        padding: 6px 12px;
+    }
+    #chatPartnerName {
+        font-size: 14px;
+    }
+    #chatPartnerStatus {
+        font-size: 10px;
+    }
+    .chat-header-btn {
+        font-size: 16px;
+        padding: 2px 6px;
+    }
+    .chat-placeholder i {
+        font-size: 36px !important;
+    }
+    .chat-placeholder p {
+        font-size: 13px;
+    }
+    #attachmentsGrid {
+        grid-template-columns: repeat(auto-fill,minmax(80px,1fr)) !important;
+        max-height: 350px !important;
+    }
+}
+@media (max-width: 480px) {
+    .chat-container {
+        height: calc(100vh - 140px);
+    }
+    .message-item {
+        max-width: 92%;
+    }
+    .message-item .msg-bubble {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+    .message-item .msg-actions-cloud {
+        top: -6px;
+        padding: 2px 4px;
+        right: -3px;
+    }
+    .message-item.me .msg-actions-cloud {
+        right: auto;
+        left: -3px;
+    }
+    .message-item .msg-actions-cloud button {
+        font-size: 11px;
+    }
+    .message-item:last-child .msg-actions-cloud {
+        top: -12px;
+    }
+    .chat-input-area input[type="text"] {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+    .chat-input-area button {
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+    .chat-messages {
+        padding: 6px 8px;
+    }
+    #chatHeader {
+        padding: 4px 8px;
+    }
+    #chatPartnerName {
+        font-size: 13px;
+    }
+    .chat-back-btn {
+        font-size: 16px;
+        padding: 2px 4px;
+    }
+}
+</style>

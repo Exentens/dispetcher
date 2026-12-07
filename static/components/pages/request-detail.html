@@ -1,0 +1,617 @@
+<!--
+  request-detail.html — красивая детальная страница заявки
+  Модалка протокола перенесена в index.html
+-->
+<div class="request-detail-page">
+
+    <!-- Хлебные крошки + заголовок -->
+    <div class="rd-topbar">
+        <button class="rd-back-btn" onclick="switchPage('requests')">
+            <i class="fas fa-arrow-left"></i>
+            <span>К заявкам</span>
+        </button>
+        <div class="rd-title-block">
+            <div class="rd-id-badge">#<span id="detailPageId"></span></div>
+            <span id="detailStatusBadge" class="rd-status"></span>
+        </div>
+        <div class="rd-actions">
+            <button class="rd-action-btn" onclick="editCurrentRequest()" title="Редактировать">
+                <i class="fas fa-edit"></i>
+                <span>Редактировать</span>
+            </button>
+            <button class="rd-action-btn rd-action-warning" onclick="showProtocol()" title="Протокол">
+                <i class="fas fa-file-signature"></i>
+                <span>Протокол</span>
+            </button>
+            <button class="rd-action-btn rd-action-danger" onclick="deleteCurrentRequest()" title="Удалить">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Двухколоночный layout -->
+    <div class="rd-layout">
+
+        <!-- Левая колонка -->
+        <div class="rd-main">
+
+            <!-- Свойства -->
+            <div class="rd-section">
+                <div class="rd-section-header">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Свойства заявки</span>
+                </div>
+                <div class="rd-props">
+                    <div class="rd-prop"><span class="rd-prop-label">Тема</span><span class="rd-prop-value" id="detailTitle">—</span></div>
+                    <div class="rd-prop"><span class="rd-prop-label">От кого</span><span class="rd-prop-value" id="detailAuthor">—</span></div>
+                    <div class="rd-prop"><span class="rd-prop-label">Кому</span><span class="rd-prop-value" id="detailAssignee">—</span></div>
+                    <div class="rd-prop"><span class="rd-prop-label">Срок</span><span class="rd-prop-value" id="detailDueDate">—</span></div>
+                    <div class="rd-prop"><span class="rd-prop-label">Приоритет</span><span class="rd-prop-value" id="detailPriority">—</span></div>
+                    <div class="rd-prop"><span class="rd-prop-label">Создана</span><span class="rd-prop-value" id="detailCreatedAt">—</span></div>
+                    <div class="rd-prop full-width"><span class="rd-prop-label">Согласование</span><span class="rd-prop-value" id="detailApprovalStatus">—</span></div>
+                </div>
+            </div>
+
+            <!-- Согласие -->
+            <div class="rd-section rd-agreement-section">
+                <div class="rd-section-header">
+                    <i class="fas fa-check-circle" style="color:#2ecc71;"></i>
+                    <span>Согласие</span>
+                </div>
+                <div class="rd-agreement" id="detailAgreementText">—</div>
+            </div>
+
+            <!-- Переписка -->
+            <div class="rd-section">
+                <div class="rd-section-header">
+                    <i class="fas fa-comments"></i>
+                    <span>Переписка</span>
+                </div>
+                <div id="detailNotes" class="rd-notes"></div>
+                <div class="rd-note-form">
+                    <select id="noteRecipient" class="rd-input">
+                        <option value="">Получатель</option>
+                    </select>
+                    <select id="noteAction" class="rd-input rd-input-small">
+                        <option value="comment">Комментарий</option>
+                        <option value="approve">Согласовать</option>
+                        <option value="reject">Отклонить</option>
+                        <option value="rework">На доработку</option>
+                        <option value="assign">Назначить</option>
+                    </select>
+                    <input type="text" id="noteInput" class="rd-input rd-input-flex" placeholder="Написать сообщение...">
+                    <button class="rd-send-btn" onclick="addRequestNote()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка — вложения -->
+        <div class="rd-side">
+            <div class="rd-section rd-files-section">
+                <div class="rd-section-header">
+                    <i class="fas fa-paperclip"></i>
+                    <span>Вложения</span>
+                </div>
+                <div id="detailFiles" class="rd-files"></div>
+                <div id="detailFileDropZone" class="rd-dropzone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="rd-dropzone-text">Перетащите файлы</div>
+                    <div class="rd-dropzone-hint">или кликните для выбора</div>
+                </div>
+                <input type="file" id="detailFileInput" multiple style="display:none;" onchange="uploadDetailFiles()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ============ ДЕТАЛЬНАЯ СТРАНИЦА ЗАЯВКИ ============ */
+
+.request-detail-page {
+    max-width: 100%;
+    padding: 0 4px;
+}
+
+/* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+.rd-topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+.rd-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.rd-back-btn:hover {
+    background: rgba(74, 138, 223, 0.08);
+    border-color: #4a8adf;
+    color: #4a8adf;
+}
+.rd-title-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+.rd-id-badge {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #4a8adf;
+    padding: 6px 16px;
+    background: rgba(74, 138, 223, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(74, 138, 223, 0.2);
+}
+.rd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.rd-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.rd-status.новая { background: rgba(247, 183, 49, 0.15); color: #e6a020; }
+.rd-status.актуальная { background: rgba(74, 138, 223, 0.15); color: #4a8adf; }
+.rd-status.завершена { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+
+.rd-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.rd-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.rd-action-btn:hover {
+    background: rgba(74, 138, 223, 0.22);
+    transform: translateY(-1px);
+}
+.rd-action-btn.rd-action-warning {
+    background: rgba(247, 183, 49, 0.15);
+    color: #e6a020;
+}
+.rd-action-btn.rd-action-warning:hover {
+    background: rgba(247, 183, 49, 0.3);
+}
+.rd-action-btn.rd-action-danger {
+    background: rgba(255, 71, 87, 0.12);
+    color: #ff4757;
+    padding: 8px 14px;
+}
+.rd-action-btn.rd-action-danger:hover {
+    background: rgba(255, 71, 87, 0.22);
+}
+
+/* ===== LAYOUT ===== */
+.rd-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .rd-layout { grid-template-columns: 1fr; }
+}
+
+/* ===== СЕКЦИИ ===== */
+.rd-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.rd-section:last-child {
+    margin-bottom: 0;
+}
+.rd-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border-color);
+    letter-spacing: 0.2px;
+}
+.rd-section-header i {
+    color: #4a8adf;
+    font-size: 15px;
+}
+
+/* ===== СВОЙСТВА ===== */
+.rd-props {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+}
+.rd-prop {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    align-items: start;
+}
+.rd-prop.full-width {
+    grid-column: 1 / -1;
+}
+.rd-prop-label {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 2px;
+}
+.rd-prop-value {
+    color: var(--text-primary);
+    font-weight: 500;
+    word-break: break-word;
+    line-height: 1.5;
+}
+@media (max-width: 768px) {
+    .rd-props { grid-template-columns: 1fr; gap: 0; }
+    .rd-prop { grid-template-columns: 100px 1fr; gap: 8px; padding: 8px 0; font-size: 12.5px; }
+    .rd-prop-label { font-size: 10px; }
+}
+
+/* ===== СОГЛАСИЕ ===== */
+.rd-agreement-section {
+    border-left: 4px solid #2ecc71;
+    background: linear-gradient(90deg, rgba(46, 204, 113, 0.06) 0%, transparent 60%), var(--bg-secondary);
+}
+.rd-agreement {
+    padding: 14px 18px;
+    background: rgba(46, 204, 113, 0.06);
+    border-radius: 8px;
+    border: 1px solid rgba(46, 204, 113, 0.2);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.6;
+    font-style: italic;
+}
+
+/* ===== ПЕРЕПИСКА ===== */
+.rd-notes {
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 4px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.rd-note-item {
+    padding: 12px 14px;
+    background: var(--bg-primary);
+    border-radius: 10px;
+    border-left: 3px solid #4a8adf;
+    border-top: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+.rd-note-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.rd-note-author {
+    font-weight: 700;
+    color: #4a8adf;
+    font-size: 12.5px;
+}
+.rd-note-time {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+.rd-note-action {
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.rd-note-action.comment { background: rgba(74, 90, 112, 0.15); color: var(--text-muted); }
+.rd-note-action.approve { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+.rd-note-action.reject { background: rgba(255, 71, 87, 0.15); color: #ff4757; }
+.rd-note-action.rework { background: rgba(247, 183, 49, 0.15); color: #e6a020; }
+.rd-note-action.assign { background: rgba(74, 138, 223, 0.15); color: #4a8adf; }
+.rd-note-text {
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+}
+.rd-note-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #ff4757;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    opacity: 0.6;
+    transition: all 0.2s;
+}
+.rd-note-delete:hover {
+    opacity: 1;
+    background: rgba(255, 71, 87, 0.1);
+}
+
+.rd-note-form {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+.rd-input {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: rgba(74, 138, 223, 0.03);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    outline: none;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+.rd-input:focus {
+    border-color: #4a8adf;
+    background: rgba(74, 138, 223, 0.08);
+}
+.rd-input-small { min-width: 130px; }
+.rd-input-flex { flex: 1; min-width: 150px; }
+.rd-send-btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.rd-send-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(26, 74, 138, 0.35);
+}
+
+/* ===== ВЛОЖЕНИЯ ===== */
+.rd-files-section {
+    position: sticky;
+    top: 20px;
+}
+.rd-files {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.rd-file-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.rd-file-item:hover {
+    border-color: #4a8adf;
+    background: rgba(74, 138, 223, 0.05);
+    transform: translateX(2px);
+}
+.rd-file-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.rd-file-icon.image { background: rgba(155, 89, 182, 0.15); color: #9b59b6; }
+.rd-file-icon.pdf { background: rgba(255, 71, 87, 0.15); color: #ff4757; }
+.rd-file-icon.word { background: rgba(74, 138, 223, 0.15); color: #4a8adf; }
+.rd-file-icon.excel { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+.rd-file-icon.archive { background: rgba(247, 183, 49, 0.15); color: #e6a020; }
+.rd-file-info {
+    flex: 1;
+    min-width: 0;
+}
+.rd-file-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rd-file-size {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+.rd-file-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.rd-file-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+.rd-file-btn.download {
+    background: rgba(74, 138, 223, 0.12);
+    color: #4a8adf;
+}
+.rd-file-btn.download:hover {
+    background: rgba(74, 138, 223, 0.25);
+}
+.rd-file-btn.delete {
+    background: rgba(255, 71, 87, 0.12);
+    color: #ff4757;
+}
+.rd-file-btn.delete:hover {
+    background: rgba(255, 71, 87, 0.25);
+}
+
+.rd-dropzone {
+    border: 2px dashed var(--border-color);
+    padding: 24px 16px;
+    text-align: center;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(74, 138, 223, 0.03);
+}
+.rd-dropzone:hover,
+.rd-dropzone.dragover {
+    border-color: #4a8adf;
+    background: rgba(74, 138, 223, 0.1);
+}
+.rd-dropzone i {
+    font-size: 28px;
+    color: #4a8adf;
+    display: block;
+    margin-bottom: 8px;
+}
+.rd-dropzone-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.rd-dropzone-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ===== СВЕТЛАЯ ТЕМА ===== */
+body.theme-light .rd-topbar,
+body.theme-light .rd-section {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .rd-id-badge {
+    background: rgba(26, 74, 138, 0.08);
+    color: #1a4a8a;
+    border-color: rgba(26, 74, 138, 0.15);
+}
+body.theme-light .rd-agreement-section {
+    background: linear-gradient(90deg, rgba(39, 174, 96, 0.06) 0%, transparent 60%), #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-light .rd-agreement {
+    background: rgba(39, 174, 96, 0.06);
+    border-color: rgba(39, 174, 96, 0.2);
+}
+body.theme-light .rd-note-item {
+    background: rgba(0, 0, 0, 0.02);
+    border-color: rgba(0, 0, 0, 0.06);
+}
+body.theme-light .rd-file-item {
+    background: rgba(0, 0, 0, 0.02);
+}
+body.theme-light .rd-file-item:hover {
+    background: rgba(26, 74, 138, 0.06);
+    border-color: #1a4a8a;
+}
+body.theme-light .rd-input {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+body.theme-light .rd-status.новая {
+    background: rgba(247, 183, 49, 0.2);
+    color: #b8860b;
+}
+body.theme-light .rd-status.актуальная {
+    background: rgba(26, 74, 138, 0.12);
+    color: #1a4a8a;
+}
+body.theme-light .rd-status.завершена {
+    background: rgba(39, 174, 96, 0.15);
+    color: #1a7a3a;
+}
+
+@media (max-width: 768px) {
+    .rd-topbar { padding: 10px 12px; gap: 10px; }
+    .rd-id-badge { font-size: 16px; padding: 5px 12px; }
+    .rd-actions { width: 100%; }
+    .rd-action-btn { flex: 1; justify-content: center; padding: 7px 12px; font-size: 11.5px; }
+    .rd-section { padding: 14px; }
+    .rd-section-header { font-size: 13px; margin-bottom: 12px; padding-bottom: 10px; }
+    .rd-files-section { position: static; }
+    .rd-notes { max-height: 280px; }
+    .rd-note-form { flex-direction: column; }
+    .rd-input, .rd-input-small, .rd-input-flex { width: 100%; }
+    .rd-send-btn { width: 100%; }
+}
+</style>

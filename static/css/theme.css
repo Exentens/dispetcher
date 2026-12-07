@@ -1,0 +1,294 @@
+/* ======================================================
+   theme.css — Темы оформления
+   ====================================================== */
+
+/* ===== СВЕТЛАЯ ТЕМА ===== */
+body.theme-light {
+    --bg-primary: #f0f4f8;
+    --bg-secondary: #ffffff;
+    --bg-navbar: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #1a2332;
+    --text-secondary: #4a5a70;
+    --text-muted: #7a8aa0;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    --accent: #1a4a8a;
+    
+    background: #f0f4f8 !important;
+    color: #1a2332 !important;
+}
+
+body.theme-light .navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .navbar-brand { color: #1a2332 !important; }
+body.theme-light .navbar-actions .user-profile .user-name { color: #1a2332 !important; }
+body.theme-light .navbar-actions .user-profile {
+    background: rgba(0, 0, 0, 0.05) !important;
+}
+
+body.theme-light .sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .sidebar .nav-item { color: #6a7a90 !important; }
+body.theme-light .sidebar .nav-item:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #1a2332 !important;
+}
+body.theme-light .sidebar .nav-item.active {
+    background: rgba(26, 74, 138, 0.08) !important;
+    color: #1a4a8a !important;
+}
+
+body.theme-light .stat-card,
+body.theme-light .home-block,
+body.theme-light .card-item,
+body.theme-light .transport-stat,
+body.theme-light .transport-card,
+body.theme-light .mini-card,
+body.theme-light .modal,
+body.theme-light .toast,
+body.theme-light .task-files .file-tag,
+body.theme-light .note-item-mini {
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    background: #ffffff !important;
+}
+body.theme-light .stat-card,
+body.theme-light .home-block,
+body.theme-light .card-item,
+body.theme-light .transport-stat,
+body.theme-light .transport-card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+body.theme-light .card-item:hover,
+body.theme-light .stat-card:hover,
+body.theme-light .transport-card:hover {
+    border-color: rgba(26, 74, 138, 0.3) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+}
+body.theme-light .mini-card {
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+}
+body.theme-light .mini-card:hover {
+    border-color: rgba(26, 74, 138, 0.2) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+}
+body.theme-light .mini-card .mini-info .mini-time {
+    color: #1a4a8a !important;
+}
+body.theme-light .task-assignees .assignee {
+    border: 1px solid rgba(26, 74, 138, 0.15) !important;
+    background: rgba(26, 74, 138, 0.08) !important;
+    color: #1a4a8a !important;
+}
+body.theme-light .note-item-mini {
+    border: 1px solid rgba(0, 0, 0, 0.04) !important;
+    background: rgba(255, 255, 255, 0.6) !important;
+}
+body.theme-light .note-item-mini:hover {
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+body.theme-light .toast {
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+    background: #ffffff !important;
+    color: #1a2332 !important;
+}
+body.theme-light .stat-card .stat-value,
+body.theme-light .card-item .title,
+body.theme-light .home-block .block-header h3,
+body.theme-light .page-header h1,
+body.theme-light .welcome-section h1,
+body.theme-light .modal .modal-header h2 {
+    color: #1a2332 !important;
+}
+body.theme-light .card-item .desc,
+body.theme-light .stat-card .stat-label {
+    color: #4a5a70 !important;
+}
+body.theme-light .card-item .card-header .time,
+body.theme-light .card-item .card-header .id {
+    color: #7a8aa0 !important;
+}
+body.theme-light .mini-card .mini-info .mini-title { color: #1a2332 !important; }
+body.theme-light .mini-card .mini-info .mini-sub { color: #6a7a90 !important; }
+body.theme-light .theme-toggle {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #4a5a70 !important;
+}
+body.theme-light .theme-toggle:hover {
+    background: rgba(0, 0, 0, 0.08) !important;
+    color: #1a2332 !important;
+}
+body.theme-light .hamburger-btn {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #4a5a70 !important;
+}
+body.theme-light .hamburger-btn:hover {
+    background: rgba(0, 0, 0, 0.08) !important;
+    color: #1a2332 !important;
+}
+body.theme-light .card-item .card-footer { border-top: 1px solid rgba(0, 0, 0, 0.06) !important; }
+body.theme-light .welcome-section .subtitle { color: #7a8aa0 !important; }
+body.theme-light .page-header .subtitle { color: #6a7a90 !important; }
+body.theme-light .modal .form-group input,
+body.theme-light .modal .form-group select,
+body.theme-light .modal .form-group textarea {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #1a2332 !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .modal .form-group label { color: #4a5a70 !important; }
+body.theme-light .modal .form-group select option { background: #f0f4f8 !important; color: #1a2332 !important; }
+body.theme-light .transport-card .vehicle-info { color: #4a5a70 !important; }
+body.theme-light .transport-card .vehicle-info .label { color: #7a8aa0 !important; }
+body.theme-light .transport-card .title { color: #1a2332 !important; }
+body.theme-light .btn-secondary {
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #4a5a70 !important;
+}
+body.theme-light .btn-secondary:hover { background: rgba(0, 0, 0, 0.05) !important; }
+body.theme-light .note-item-mini .note-text { color: #4a5a70 !important; }
+body.theme-light .home-block .block-header .more-link { color: #7a8aa0 !important; }
+body.theme-light .home-block .block-header .more-link:hover { color: #1a4a8a !important; }
+body.theme-light .task-progress { background: rgba(0, 0, 0, 0.08) !important; }
+body.theme-light .task-progress .fill {
+    background: linear-gradient(90deg, #1a4a8a, #3a7aca) !important;
+}
+body.theme-light .view-toggle {
+    background: rgba(0, 0, 0, 0.05) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .view-btn:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #1a2332 !important;
+}
+body.theme-light .view-btn.active {
+    background: linear-gradient(135deg, #1a4a8a, #2f6fc4) !important;
+    color: #ffffff !important;
+}
+body.theme-light .incident-filters {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .filter-btn { color: #6a7a90 !important; }
+body.theme-light .filter-btn:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #1a2332 !important;
+}
+body.theme-light .filter-btn.active {
+    background: linear-gradient(135deg, #1a4a8a, #2f6fc4) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(26, 74, 138, 0.35) !important;
+}
+body.theme-light .search-input {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #1a2332 !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .search-input:focus {
+    border-color: #1a4a8a !important;
+    background: rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .search-input::placeholder { color: #7a8aa0 !important; }
+body.theme-light .pagination-container {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .pagination-controls .page-btn {
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    color: #4a5a70 !important;
+}
+body.theme-light .pagination-controls .page-btn:hover {
+    background: rgba(0, 0, 0, 0.04) !important;
+}
+body.theme-light .pagination-controls .page-btn.active {
+    background: linear-gradient(135deg, #1a4a8a, #2f6fc4) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(26, 74, 138, 0.35) !important;
+    border-color: #1a4a8a !important;
+}
+
+/* Таблица — светлая тема */
+body.theme-light .incidents-table-wrapper {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body.theme-light .incidents-table thead {
+    background: rgba(0, 0, 0, 0.02) !important;
+}
+body.theme-light .incidents-table thead th {
+    color: #4a5a70 !important;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.06) !important;
+}
+body.theme-light .incidents-table tbody tr:nth-child(even) {
+    background: rgba(0, 0, 0, 0.03) !important;
+}
+body.theme-light .incidents-table tbody tr:nth-child(odd) {
+    background: #ffffff !important;
+}
+body.theme-light .incidents-table tbody tr:hover {
+    background: rgba(26, 74, 138, 0.04) !important;
+}
+body.theme-light .incidents-table tbody td {
+    color: #1a2332 !important;
+}
+body.theme-light .status-badge.active {
+    background: rgba(46, 204, 113, 0.12) !important;
+    color: #1a7a3a !important;
+}
+body.theme-light .status-badge.closed {
+    background: rgba(74, 90, 112, 0.1) !important;
+    color: #5a6a7a !important;
+}
+body.theme-light .fix-type-badge.temporary {
+    background: rgba(247, 183, 49, 0.12) !important;
+    color: #b8860b !important;
+}
+body.theme-light .fix-type-badge.permanent {
+    background: rgba(46, 204, 113, 0.12) !important;
+    color: #1a7a3a !important;
+}
+body.theme-light .duration {
+    color: #1a4a8a !important;
+}
+body.theme-light .duration.closed {
+    color: #1a7a3a !important;
+}
+body.theme-light .id-cell {
+    color: #1a4a8a !important;
+}
+
+/* ===== ДОПОЛНЕНИЕ ДЛЯ ЧАТА В СВЕТЛОЙ ТЕМЕ ===== */
+body.theme-light .message-item.me .msg-time {
+    color: #1a2332 !important; /* тёмный цвет на светлом фоне */
+}
+/* ===== ИСПРАВЛЕНИЕ ВИДИМОСТИ SELECT И OPTION В СВЕТЛОЙ ТЕМЕ ===== */
+body.theme-light select,
+body.theme-light .filter-select,
+body.theme-light .filter-input {
+    background: #ffffff !important;
+    color: #1a2332 !important;
+    border-color: rgba(0, 0, 0, 0.18) !important;
+}
+body.theme-light select option,
+body.theme-light .filter-select option {
+    background: #ffffff !important;
+    color: #1a2332 !important;
+}
+body.theme-light select:focus,
+body.theme-light .filter-select:focus {
+    border-color: #1a4a8a !important;
+    box-shadow: 0 0 0 3px rgba(26, 74, 138, 0.15) !important;
+}
+/* Выбранная опция в списке */
+body.theme-light select option:checked {
+    background: #e8f0fb !important;
+    color: #1a4a8a !important;
+    font-weight: 600;
+}

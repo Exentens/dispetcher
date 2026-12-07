@@ -1,0 +1,305 @@
+<!--
+  Файл: static/components/pages/settings.html
+  Добавлена кнопка "Админ-панель" для администратора
+-->
+<div class="settings-page">
+    <div class="page-header">
+        <h1><i class="fas fa-cog"></i> Настройки</h1>
+        <div class="subtitle">Управление личными данными</div>
+    </div>
+
+    <!-- Блок для администратора: ссылка на админ-панель -->
+    <div class="settings-card" id="adminPanelCard" style="display:none;">
+        <h2><i class="fas fa-crown"></i> Администрирование</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">
+            Перейдите в панель управления системой
+        </p>
+        <a href="/admin" class="btn-admin-panel">
+            <i class="fas fa-shield-alt"></i> Открыть админ-панель
+        </a>
+    </div>
+
+    <div class="settings-card">
+        <h2><i class="fas fa-user-circle"></i> Профиль</h2>
+        <div class="profile-info">
+            <div class="info-row"><span class="label">Имя пользователя:</span> <span id="settingsUsername">—</span></div>
+            <div class="info-row"><span class="label">Роль:</span> <span id="settingsRole">—</span></div>
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h2><i class="fas fa-key"></i> Смена пароля</h2>
+        <form id="changePasswordForm" onsubmit="changePassword(event)">
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Текущий пароль <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" id="oldPassword" placeholder="Введите текущий пароль" required>
+                    <button type="button" class="toggle-password" onclick="toggleOldPassword()">
+                        <i class="fas fa-eye" id="oldPasswordIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-key"></i> Новый пароль <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" id="newPassword" placeholder="Введите новый пароль" required minlength="6">
+                    <button type="button" class="toggle-password" onclick="toggleNewPassword()">
+                        <i class="fas fa-eye" id="newPasswordIcon"></i>
+                    </button>
+                </div>
+                <div style="font-size:11px;color:#7a8aa0;margin-top:4px;">Минимальная длина — 6 символов</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-check-circle"></i> Подтверждение пароля <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" id="confirmPassword" placeholder="Повторите новый пароль" required>
+                    <button type="button" class="toggle-password" onclick="toggleConfirmPassword()">
+                        <i class="fas fa-eye" id="confirmPasswordIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="changePasswordBtn">
+                    <i class="fas fa-save"></i> Сохранить пароль
+                </button>
+            </div>
+            <div id="passwordMessage" style="margin-top:12px;display:none;"></div>
+        </form>
+    </div>
+
+    <div class="settings-card">
+        <h2><i class="fas fa-info-circle"></i> О системе</h2>
+        <p style="color:var(--text-muted);font-size:13px;">Версия: 1.0.0</p>
+        <p style="color:var(--text-muted);font-size:13px;">Диспетчерская — управление инцидентами и транспортом</p>
+    </div>
+</div>
+
+<style>
+.settings-page {
+    max-width: 650px;
+    margin-left: 20px;    /* прижимаем к левому краю */
+    margin-right: auto;
+    padding: 0 10px;
+}
+.settings-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.settings-card:hover {
+    border-color: rgba(74,138,223,0.2);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.12);
+}
+.settings-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.settings-card h2 i {
+    color: #4a8adf;
+}
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.info-row {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    padding: 4px 0;
+}
+.info-row .label {
+    color: var(--text-muted);
+    min-width: 160px;
+    font-weight: 500;
+}
+.info-row span:last-child {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* Поля ввода с иконками */
+.form-group {
+    margin-bottom: 18px;
+}
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+.form-group label i {
+    margin-right: 6px;
+    color: #4a8adf;
+    width: 16px;
+}
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.input-wrapper input {
+    width: 100%;
+    padding: 10px 14px;
+    padding-right: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    outline: none;
+}
+.input-wrapper input:focus {
+    border-color: #4a8adf;
+    background: rgba(74,138,223,0.05);
+    box-shadow: 0 0 0 3px rgba(74,138,223,0.12);
+}
+.input-wrapper input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+.input-wrapper .toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.input-wrapper .toggle-password:hover {
+    color: var(--text-primary);
+}
+
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 12px;
+}
+.btn-primary {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a4a8a, #3a7aca);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(26,74,138,0.4);
+}
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Кнопка админ-панели */
+.btn-admin-panel {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #f7b731, #e6a020);
+    color: #1a2332;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+.btn-admin-panel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(247,183,49,0.4);
+}
+.btn-admin-panel i {
+    font-size: 18px;
+}
+
+#passwordMessage {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+}
+#passwordMessage.success {
+    background: rgba(46,204,113,0.12);
+    border: 1px solid rgba(46,204,113,0.25);
+    color: #2ecc71;
+}
+#passwordMessage.error {
+    background: rgba(255,71,87,0.12);
+    border: 1px solid rgba(255,71,87,0.25);
+    color: #ff4757;
+}
+
+@media (max-width: 768px) {
+    .settings-page {
+        margin-left: 10px;
+        margin-right: 10px;
+        max-width: 100%;
+    }
+    .settings-card {
+        padding: 16px 18px;
+    }
+    .info-row {
+        flex-direction: column;
+        gap: 2px;
+    }
+    .info-row .label {
+        min-width: auto;
+    }
+    .form-group input {
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+    .btn-primary {
+        padding: 8px 20px;
+        font-size: 13px;
+    }
+}
+@media (max-width: 480px) {
+    .settings-page {
+        margin-left: 4px;
+        margin-right: 4px;
+        padding: 0 4px;
+    }
+    .settings-card {
+        padding: 12px 14px;
+        margin-bottom: 16px;
+    }
+    .settings-card h2 {
+        font-size: 16px;
+    }
+    .input-wrapper input {
+        font-size: 12px;
+        padding: 6px 10px;
+        padding-right: 36px;
+    }
+}
+</style>

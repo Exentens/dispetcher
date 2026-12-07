@@ -1,0 +1,285 @@
+<div class="transport-page">
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-truck"></i> Автотранспорт</h1>
+            <div class="subtitle">Всего машин: <span id="transportCount">0</span></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <!-- Вкладки -->
+            <button class="btn-primary transport-tab active" data-tab="list" onclick="switchTransportTab('list')">
+                <i class="fas fa-truck"></i> Транспорт
+            </button>
+            <button class="btn-primary transport-tab" data-tab="planned" onclick="switchTransportTab('planned')">
+                <i class="fas fa-calendar-plus"></i> Запланированные
+            </button>
+            <button class="btn-primary transport-tab" data-tab="stats" onclick="switchTransportTab('stats')">
+                <i class="fas fa-chart-bar"></i> Статистика
+            </button>
+            <button class="btn-primary transport-tab" data-tab="archive" onclick="switchTransportTab('archive')">
+                <i class="fas fa-archive"></i> Архив
+            </button>
+            <!-- Переключатель вида (для вкладок Транспорт и Запланированные) -->
+            <div class="view-toggle" id="transportViewToggle">
+                <button class="view-btn active" data-view="list" onclick="switchTransportView('list')" title="Список">
+                    <i class="fas fa-list"></i>
+                </button>
+                <button class="view-btn" data-view="cards" onclick="switchTransportView('cards')" title="Карточки">
+                    <i class="fas fa-th-large"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладка: Транспорт -->
+    <div id="transportTabContent" class="transport-tab-content">
+        <div class="transport-controls">
+            <div class="transport-filters">
+                <select id="transportFilterStatus" class="filter-select" onchange="filterTransport()">
+                    <option value="all">Все статусы</option>
+                    <option value="в_работе">В работе</option>
+                    <option value="ожидание">Ожидание</option>
+                    <option value="ремонт">Ремонт</option>
+                    <option value="в_гараже">В гараже</option>
+                </select>
+                <input type="text" id="transportSearch" class="search-input" placeholder="🔍 Поиск..." oninput="filterTransport()">
+                <button class="btn-primary btn-garage-all" onclick="sendAllToGarage()" id="allToGarageBtn" style="white-space:nowrap;background:#607D8B !important;">
+                    <i class="fas fa-home"></i> Все в гараж
+                </button>
+            </div>
+        </div>
+        
+        <!-- Статистика статусов -->
+        <div class="transport-stats" id="transportStats"></div>
+        
+        <!-- Вид списком (по умолчанию) -->
+        <div class="transport-list-wrapper" id="transportListView">
+            <table class="transport-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px;">№</th>
+                        <th style="width:18%;">Транспорт</th>
+                        <th style="width:16%;">Водитель</th>
+                        <th style="width:14%;">Статус</th>
+                        <th style="width:24%;">Примечание</th>
+                        <th style="width:14%;">Обновлено</th>
+                        <th style="width:120px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="transportListBody"></tbody>
+            </table>
+        </div>
+        
+        <!-- Вид карточками -->
+        <div class="transport-cards-grid" id="transportCardsView" style="display:none;"></div>
+    </div>
+
+    <!-- Вкладка: Запланированные -->
+    <div id="plannedTabContent" class="transport-tab-content" style="display:none;">
+        <div class="planned-controls">
+            <span class="planned-info" id="plannedCount">Всего: 0</span>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <div class="view-toggle" id="plannedViewToggle">
+                    <button class="view-btn active" data-view="list" onclick="switchPlannedView('list')" title="Список">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <button class="view-btn" data-view="cards" onclick="switchPlannedView('cards')" title="Карточки">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                </div>
+                <button class="btn-primary" onclick="openAddPlannedModal()">
+                    <i class="fas fa-plus"></i> Запланировать поездку
+                </button>
+            </div>
+        </div>
+        <div class="planned-list-wrapper" id="plannedListView">
+            <table class="planned-table">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">№</th>
+                        <th style="width:15%;">Дата и время</th>
+                        <th style="width:18%;">Транспорт</th>
+                        <th style="width:15%;">Водитель</th>
+                        <th style="width:25%;">Комментарий</th>
+                        <th style="width:12%;">Статус</th>
+                        <th style="width:160px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="plannedListBody"></tbody>
+            </table>
+        </div>
+        <div class="planned-cards-grid" id="plannedCardsView" style="display:none;"></div>
+    </div>
+
+    <!-- Вкладка: Статистика -->
+    <div id="statsTabContent" class="transport-tab-content" style="display:none;">
+        <div class="stats-filters">
+            <div class="filter-group">
+                <label>Период с:</label>
+                <input type="date" id="statsStartDate" class="filter-input">
+                <label>по:</label>
+                <input type="date" id="statsEndDate" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label>Транспорт:</label>
+                <select id="statsVehicleFilter" class="filter-select" onchange="loadStatistics()">
+                    <option value="all">Все</option>
+                </select>
+                <label>Водитель:</label>
+                <select id="statsDriverFilter" class="filter-select" onchange="loadStatistics()">
+                    <option value="all">Все</option>
+                </select>
+            </div>
+            <div class="stats-actions">
+                <button class="btn-primary" onclick="loadStatistics()">Применить</button>
+                <button class="btn-secondary" onclick="resetStatsFilters()">Сбросить</button>
+                <button class="btn-primary btn-export" onclick="exportStatsToExcel()">
+                    <i class="fas fa-file-excel"></i> Экспорт
+                </button>
+            </div>
+        </div>
+        <div class="stats-aggregations" id="statsAggregations"></div>
+        <div class="stats-table-wrapper">
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Транспорт</th>
+                        <th>Водитель</th>
+                        <th>Статус</th>
+                        <th>Примечание</th>
+                        <th>Длительность</th>
+                        <th style="width:50px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="statsBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination-container" id="statsPagination">
+            <div class="pagination-info">
+                Показано <span id="statsPageStart">0</span>-<span id="statsPageEnd">0</span> из <span id="statsTotalCount">0</span>
+            </div>
+            <div class="pagination-controls">
+                <button class="page-btn" onclick="goToStatsPage(1)" id="statsFirstBtn">«</button>
+                <button class="page-btn" onclick="goToStatsPage(statsCurrentPage - 1)" id="statsPrevBtn">‹</button>
+                <span id="statsPageNumbers"></span>
+                <button class="page-btn" onclick="goToStatsPage(statsCurrentPage + 1)" id="statsNextBtn">›</button>
+                <button class="page-btn" onclick="goToStatsPage(statsTotalPages)" id="statsLastBtn">»</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладка: Архив -->
+    <div id="archiveTabContent" class="transport-tab-content" style="display:none;">
+        <div class="archive-controls">
+            <span class="archive-info" id="archiveCount">Всего: 0</span>
+            <button class="btn-primary btn-export" onclick="exportArchiveToExcel()">
+                <i class="fas fa-file-excel"></i> Экспорт
+            </button>
+        </div>
+        <div class="archive-table-wrapper">
+            <table class="archive-table">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th style="width:100px;">Дата</th>
+                        <th style="width:70px;">Время</th>
+                        <th style="width:18%;">Транспорт</th>
+                        <th style="width:15%;">Водитель</th>
+                        <th style="width:20%;">Комментарий</th>
+                        <th style="width:12%;">Статус</th>
+                        <th style="width:80px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="archiveBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination-container" id="archivePagination">
+            <div class="pagination-info">
+                Показано <span id="archivePageStart">0</span>-<span id="archivePageEnd">0</span> из <span id="archiveTotalCount">0</span>
+            </div>
+            <div class="pagination-controls">
+                <button class="page-btn" onclick="goToArchivePage(1)" id="archiveFirstBtn">«</button>
+                <button class="page-btn" onclick="goToArchivePage(archiveCurrentPage - 1)" id="archivePrevBtn">‹</button>
+                <span id="archivePageNumbers"></span>
+                <button class="page-btn" onclick="goToArchivePage(archiveCurrentPage + 1)" id="archiveNextBtn">›</button>
+                <button class="page-btn" onclick="goToArchivePage(archiveTotalPages)" id="archiveLastBtn">»</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для запланированной поездки -->
+<div class="modal-overlay" id="plannedModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2 id="plannedModalTitle"><i class="fas fa-calendar-plus"></i> Запланировать поездку</h2>
+            <button class="modal-close" onclick="closePlannedModal()">✕</button>
+        </div>
+        <form id="plannedForm" onsubmit="savePlannedTrip(event)">
+            <input type="hidden" id="plannedEditId" value="">
+            <div class="form-group">
+                <label>Дата и время <span class="required">*</span></label>
+                <div class="form-row">
+                    <input type="date" id="plannedDate" required>
+                    <input type="time" id="plannedTime" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Транспорт <span class="required">*</span></label>
+                <select id="plannedVehicle" required></select>
+            </div>
+            <div class="form-group">
+                <label>Водитель <span class="required">*</span></label>
+                <select id="plannedDriver" required></select>
+            </div>
+            <div class="form-group">
+                <label>Комментарий</label>
+                <textarea id="plannedComment" placeholder="Куда, зачем..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closePlannedModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования транспорта -->
+<div class="modal-overlay" id="transportEditModal">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2><i class="fas fa-edit"></i> Редактировать транспорт</h2>
+            <button class="modal-close" onclick="closeTransportEditModal()">✕</button>
+        </div>
+        <form id="transportEditForm" onsubmit="saveTransportEdit(event)">
+            <input type="hidden" id="transportEditId">
+            <div class="form-group">
+                <label>Название <span class="required">*</span></label>
+                <input type="text" id="transportEditName" required>
+            </div>
+            <div class="form-group">
+                <label>Водитель</label>
+                <select id="transportEditDriver">
+                    <option value="">Не назначен</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Статус <span class="required">*</span></label>
+                <select id="transportEditStatus" required>
+                    <option value="в_работе">В работе</option>
+                    <option value="ожидание">Ожидание</option>
+                    <option value="ремонт">Ремонт</option>
+                    <option value="в_гараже">В гараже</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Примечание</label>
+                <textarea id="transportEditNotes" placeholder="Примечание..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeTransportEditModal()">Отмена</button>
+                <button type="submit" class="btn-submit">💾 Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
